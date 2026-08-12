@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { AdapterFactory } from '../adapters/adapterFactory.js';
 import type { JsonDataStore } from '../data/jsonDataStore.js';
-import { LabOrder, type LabOrderRecord } from '../models/labOrder.js';
+import { LabOrder, type LabOrderRecord, type LabOrderStatus } from '../models/labOrder.js';
 import type { TestPanel } from '../models/testPanel.js';
 
 export interface CreateDraftOrderInput {
@@ -58,7 +58,7 @@ export class LabOrderService {
    * the adapter again.
    */
   async submit(orderId: string): Promise<LabOrder> {
-    const order = await this.getOrThrow(orderId);
+    const order = await this.getById(orderId);
 
     if (order.status === 'draft') {
       order.submit();
@@ -75,18 +75,32 @@ export class LabOrderService {
   }
 
   async cancel(orderId: string): Promise<LabOrder> {
-    const order = await this.getOrThrow(orderId);
+    const order = await this.getById(orderId);
     order.cancel();
     await this.persist(order);
     return order;
   }
 
-  private async getOrThrow(orderId: string): Promise<LabOrder> {
+  async getById(orderId: string): Promise<LabOrder> {
     const record = await this.dataStore.getDoc<LabOrderRecord>('labOrders', orderId);
     if (!record) {
       throw new Error(`No LabOrder found for id "${orderId}"`);
     }
     return LabOrder.fromRecord(record);
+  }
+
+  /** Lists orders, optionally filtered by lab and/or status — backs `GET /orders`. */
+  async list(filter: { labId?: string; status?: LabOrderStatus } = {}): Promise<LabOrder[]> {
+    const records = await this.dataStore.query<LabOrderRecord>('labOrders', (record) => {
+      if (filter.labId && record.labId !== filter.labId) {
+        return false;
+      }
+      if (filter.status && record.status !== filter.status) {
+        return false;
+      }
+      return true;
+    });
+    return records.map((record) => LabOrder.fromRecord(record));
   }
 
   private async findByIdempotencyKey(idempotencyKey: string): Promise<LabOrder | undefined> {
