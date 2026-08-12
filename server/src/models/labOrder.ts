@@ -21,6 +21,23 @@ export interface CreateLabOrderInput {
   panelSnapshot: TestPanel;
 }
 
+/** Plain-data shape of a persisted LabOrder — every field, no methods. */
+export interface LabOrderRecord {
+  id: string;
+  patientId: string;
+  labId: string;
+  idempotencyKey: string;
+  panelSnapshot: TestPanel;
+  createdAt: string;
+  status: LabOrderStatus;
+  submittedAt?: string;
+  externalOrderId?: string;
+  acceptedAt?: string;
+  labResultId?: string;
+  resultedAt?: string;
+  cancelledAt?: string;
+}
+
 /**
  * The request to run a panel for a patient at a lab. Owns its own status
  * transitions — the service layer calls submit()/accept()/receiveResult()/
@@ -43,6 +60,16 @@ export class LabOrder {
   labResultId?: string;
   resultedAt?: string;
   cancelledAt?: string;
+
+  /**
+   * Reconstructs a LabOrder (with its transition methods) from a persisted
+   * record — e.g. a doc read back from the data store. Bypasses the
+   * constructor's fresh-draft initialization since the record already
+   * carries its real status and timestamps.
+   */
+  static fromRecord(record: LabOrderRecord): LabOrder {
+    return Object.assign(Object.create(LabOrder.prototype) as LabOrder, record);
+  }
 
   constructor(input: CreateLabOrderInput) {
     if (!input.id) {
