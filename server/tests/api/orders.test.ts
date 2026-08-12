@@ -9,6 +9,8 @@ import { createApp } from '../../src/api/app.js';
 import { JsonDataStore } from '../../src/data/jsonDataStore.js';
 import type { TestPanel } from '../../src/models/testPanel.js';
 import { LabOrderService } from '../../src/services/labOrderService.js';
+import { PatientService } from '../../src/services/patientService.js';
+import { ResultService } from '../../src/services/resultService.js';
 
 const testPanel: TestPanel = {
   id: 'panel_longevity',
@@ -43,8 +45,11 @@ describe('orders API', () => {
       }),
     );
     const dataStore = new JsonDataStore(filePath);
-    const labOrderService = new LabOrderService(dataStore, new AdapterFactory(dataStore));
-    app = createApp({ labOrderService });
+    const adapterFactory = new AdapterFactory(dataStore);
+    const labOrderService = new LabOrderService(dataStore, adapterFactory);
+    const resultService = new ResultService(dataStore, adapterFactory);
+    const patientService = new PatientService(dataStore);
+    app = createApp({ labOrderService, resultService, patientService });
   });
 
   afterEach(async () => {

@@ -1,10 +1,16 @@
 import express, { type Express } from 'express';
 import type { LabOrderService } from '../services/labOrderService.js';
+import type { PatientService } from '../services/patientService.js';
+import type { ResultService } from '../services/resultService.js';
 import { errorHandler } from './errorHandler.js';
 import { createOrdersRouter } from './routes/orders.js';
+import { createPatientsRouter } from './routes/patients.js';
+import { createResultsRouter } from './routes/results.js';
 
 export interface ApiDependencies {
   labOrderService: LabOrderService;
+  resultService: ResultService;
+  patientService: PatientService;
 }
 
 /**
@@ -27,6 +33,8 @@ export function createApp(deps: ApiDependencies): Express {
   });
 
   app.use('/orders', createOrdersRouter(deps.labOrderService));
+  app.use('/results', createResultsRouter(deps.resultService));
+  app.use('/patients', createPatientsRouter(deps.patientService));
 
   app.use((req, res) => {
     res.status(404).json({ error: `Not found: ${req.method} ${req.path}` });

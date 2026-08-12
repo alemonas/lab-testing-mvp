@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { LabOrderStatus } from '../../models/labOrder.js';
 import type { LabOrderService } from '../../services/labOrderService.js';
 import { HttpError } from '../httpError.js';
+import { optionalString, requireString } from '../validation.js';
 
 const ORDER_STATUSES: readonly LabOrderStatus[] = [
   'draft',
@@ -47,22 +48,6 @@ export function createOrdersRouter(labOrderService: LabOrderService): Router {
   });
 
   return router;
-}
-
-function requireString(value: unknown, field: string): asserts value is string {
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new HttpError(400, `${field} is required`);
-  }
-}
-
-function optionalString(value: unknown, field: string): string | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new HttpError(400, `${field} must be a string`);
-  }
-  return value;
 }
 
 function optionalStatus(value: unknown): LabOrderStatus | undefined {
