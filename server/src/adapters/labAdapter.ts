@@ -5,6 +5,8 @@ import type { LabResult } from '../models/labResult.js';
 export interface LabOrderSubmissionResult {
   /** The lab's own identifier for the order (HL7 accession no. / FHIR ServiceRequest id). */
   externalOrderId: string;
+  /** The simulated protocol-shaped submission payload, kept for audit — no live call is made. */
+  rawMessage: string;
 }
 
 /**
