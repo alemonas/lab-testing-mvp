@@ -28,7 +28,10 @@ function trendFor(latest: number, previous: number): ResultTrend {
   return 'flat';
 }
 
-function labelFor(status: ResultRangeStatus, previousStatus: ResultRangeStatus | undefined): string {
+function labelFor(
+  status: ResultRangeStatus,
+  previousStatus: ResultRangeStatus | undefined,
+): string {
   if (previousStatus && previousStatus !== 'in-range' && status === 'in-range') {
     return 'Improved';
   }
@@ -51,7 +54,9 @@ export function getRecentResults(entries: BiomarkerHistoryEntry[]): RecentResult
       const previous = entry.points.length > 1 ? entry.points[entry.points.length - 2] : undefined;
 
       const status = statusFor(latest.value, latest.referenceRange);
-      const previousStatus = previous ? statusFor(previous.value, previous.referenceRange) : undefined;
+      const previousStatus = previous
+        ? statusFor(previous.value, previous.referenceRange)
+        : undefined;
       const trend = previous ? trendFor(latest.value, previous.value) : null;
 
       return {

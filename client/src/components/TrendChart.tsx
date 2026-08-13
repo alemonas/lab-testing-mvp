@@ -20,6 +20,15 @@ const ACCENT_DARK = '#0f6e56';
 const MUTED_2 = '#9a988e';
 const BORDER = '#e5e3dc';
 
+function roundTo(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+}
+
+function formatAxisValue(value: number): string {
+  return roundTo(value, 2).toString();
+}
+
 export function TrendChart({ entries }: TrendChartProps) {
   const defaultId =
     entries.find((entry) => entry.name === 'LDL Cholesterol')?.biomarkerId ??
@@ -44,6 +53,16 @@ export function TrendChart({ entries }: TrendChartProps) {
   const firstDate = formatShortDate(selected.points[0]!.reportedAt);
   const lastDate = formatShortDate(latestPoint.reportedAt);
   const { low, high } = latestPoint.referenceRange;
+
+  // Padding scaled to the data's own span rather than a fixed offset — a
+  // fixed +/-10 looks fine for LDL (values in the 80s-100s) but badly
+  // distorts a small-scale biomarker like hs-CRP (values around 1-2).
+  const values = selected.points.map((point) => point.value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min;
+  const padding = span > 0 ? span * 0.2 : Math.max(Math.abs(max) * 0.1, 1);
+  const yDomain: [number, number] = [roundTo(min - padding, 3), roundTo(max + padding, 3)];
 
   return (
     <section className="rounded-xl border border-border bg-card p-5">
@@ -78,8 +97,15 @@ export function TrendChart({ entries }: TrendChartProps) {
         aria-label={`${selected.name} trend from ${firstDate} to ${lastDate}, reference range ${low}-${high} ${latestPoint.unit}`}
       >
         <ResponsiveContainer width="100%" height={200}>
-          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-            <ReferenceArea y1={low} y2={high} fill={ACCENT} fillOpacity={0.08} strokeOpacity={0} />
+          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <ReferenceArea
+              y1={low}
+              y2={high}
+              ifOverflow="visible"
+              fill={ACCENT}
+              fillOpacity={0.1}
+              strokeOpacity={0}
+            />
             <XAxis
               dataKey="reportedAt"
               tickFormatter={formatShortDate}
@@ -88,11 +114,12 @@ export function TrendChart({ entries }: TrendChartProps) {
               tickLine={false}
             />
             <YAxis
+              tickFormatter={formatAxisValue}
               tick={{ fontSize: 11, fill: MUTED_2 }}
               stroke={BORDER}
               tickLine={false}
-              width={36}
-              domain={['dataMin - 10', 'dataMax + 10']}
+              width={44}
+              domain={yDomain}
             />
             <Tooltip
               formatter={(value) => [`${value} ${latestPoint.unit}`, selected.name]}

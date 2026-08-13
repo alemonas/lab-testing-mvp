@@ -13,15 +13,32 @@ describe('getRecentResults', () => {
         biomarkerId: 'biomarker-ldl',
         name: 'LDL Cholesterol',
         points: [
-          { labResultId: 'r1', value: 138, unit: 'mg/dL', referenceRange: LDL_RANGE, reportedAt: '2026-03-14' },
-          { labResultId: 'r2', value: 92, unit: 'mg/dL', referenceRange: LDL_RANGE, reportedAt: '2026-08-10' },
+          {
+            labResultId: 'r1',
+            value: 138,
+            unit: 'mg/dL',
+            referenceRange: LDL_RANGE,
+            reportedAt: '2026-03-14',
+          },
+          {
+            labResultId: 'r2',
+            value: 92,
+            unit: 'mg/dL',
+            referenceRange: LDL_RANGE,
+            reportedAt: '2026-08-10',
+          },
         ],
       },
     ];
 
     const [result] = getRecentResults(entries);
 
-    expect(result).toMatchObject({ value: 92, status: 'in-range', trend: 'down', label: 'Improved' });
+    expect(result).toMatchObject({
+      value: 92,
+      status: 'in-range',
+      trend: 'down',
+      label: 'Improved',
+    });
   });
 
   it('labels a biomarker that stayed in range as "In range" with no special trend label', () => {
@@ -30,8 +47,20 @@ describe('getRecentResults', () => {
         biomarkerId: 'biomarker-hdl',
         name: 'HDL Cholesterol',
         points: [
-          { labResultId: 'r1', value: 54, unit: 'mg/dL', referenceRange: HDL_RANGE, reportedAt: '2026-03-14' },
-          { labResultId: 'r2', value: 58, unit: 'mg/dL', referenceRange: HDL_RANGE, reportedAt: '2026-08-10' },
+          {
+            labResultId: 'r1',
+            value: 54,
+            unit: 'mg/dL',
+            referenceRange: HDL_RANGE,
+            reportedAt: '2026-03-14',
+          },
+          {
+            labResultId: 'r2',
+            value: 58,
+            unit: 'mg/dL',
+            referenceRange: HDL_RANGE,
+            reportedAt: '2026-08-10',
+          },
         ],
       },
     ];
@@ -47,15 +76,32 @@ describe('getRecentResults', () => {
         biomarkerId: 'biomarker-hs-crp',
         name: 'hs-CRP',
         points: [
-          { labResultId: 'r1', value: 2.1, unit: 'mg/L', referenceRange: CRP_RANGE, reportedAt: '2026-03-14' },
-          { labResultId: 'r2', value: 1.1, unit: 'mg/L', referenceRange: CRP_RANGE, reportedAt: '2026-08-10' },
+          {
+            labResultId: 'r1',
+            value: 2.1,
+            unit: 'mg/L',
+            referenceRange: CRP_RANGE,
+            reportedAt: '2026-03-14',
+          },
+          {
+            labResultId: 'r2',
+            value: 1.1,
+            unit: 'mg/L',
+            referenceRange: CRP_RANGE,
+            reportedAt: '2026-08-10',
+          },
         ],
       },
     ];
 
     const [result] = getRecentResults(entries);
 
-    expect(result).toMatchObject({ value: 1.1, status: 'above', trend: 'down', label: 'Above range' });
+    expect(result).toMatchObject({
+      value: 1.1,
+      status: 'above',
+      trend: 'down',
+      label: 'Above range',
+    });
   });
 
   it('has no trend when there is only a single draw', () => {
@@ -63,7 +109,15 @@ describe('getRecentResults', () => {
       {
         biomarkerId: 'biomarker-hdl',
         name: 'HDL Cholesterol',
-        points: [{ labResultId: 'r1', value: 54, unit: 'mg/dL', referenceRange: HDL_RANGE, reportedAt: '2026-03-14' }],
+        points: [
+          {
+            labResultId: 'r1',
+            value: 54,
+            unit: 'mg/dL',
+            referenceRange: HDL_RANGE,
+            reportedAt: '2026-03-14',
+          },
+        ],
       },
     ];
 
@@ -73,7 +127,9 @@ describe('getRecentResults', () => {
   });
 
   it('skips entries with no points', () => {
-    const entries: BiomarkerHistoryEntry[] = [{ biomarkerId: 'biomarker-hdl', name: 'HDL Cholesterol', points: [] }];
+    const entries: BiomarkerHistoryEntry[] = [
+      { biomarkerId: 'biomarker-hdl', name: 'HDL Cholesterol', points: [] },
+    ];
 
     expect(getRecentResults(entries)).toEqual([]);
   });
@@ -86,14 +142,34 @@ describe('getLatestReportedAt', () => {
         biomarkerId: 'biomarker-ldl',
         name: 'LDL Cholesterol',
         points: [
-          { labResultId: 'r1', value: 138, unit: 'mg/dL', referenceRange: LDL_RANGE, reportedAt: '2026-03-14' },
-          { labResultId: 'r2', value: 92, unit: 'mg/dL', referenceRange: LDL_RANGE, reportedAt: '2026-08-10' },
+          {
+            labResultId: 'r1',
+            value: 138,
+            unit: 'mg/dL',
+            referenceRange: LDL_RANGE,
+            reportedAt: '2026-03-14',
+          },
+          {
+            labResultId: 'r2',
+            value: 92,
+            unit: 'mg/dL',
+            referenceRange: LDL_RANGE,
+            reportedAt: '2026-08-10',
+          },
         ],
       },
       {
         biomarkerId: 'biomarker-hdl',
         name: 'HDL Cholesterol',
-        points: [{ labResultId: 'r1', value: 54, unit: 'mg/dL', referenceRange: HDL_RANGE, reportedAt: '2026-04-18' }],
+        points: [
+          {
+            labResultId: 'r1',
+            value: 54,
+            unit: 'mg/dL',
+            referenceRange: HDL_RANGE,
+            reportedAt: '2026-04-18',
+          },
+        ],
       },
     ];
 

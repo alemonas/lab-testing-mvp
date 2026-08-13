@@ -22,14 +22,18 @@ describe('getAiSuggestion', () => {
   });
 
   it('calls out an improved biomarker by name', () => {
-    const { summary } = getAiSuggestion([result({ name: 'LDL Cholesterol', label: 'Improved', status: 'in-range' })]);
+    const { summary } = getAiSuggestion([
+      result({ name: 'LDL Cholesterol', label: 'Improved', status: 'in-range' }),
+    ]);
 
     expect(summary).toContain('LDL Cholesterol');
     expect(summary).toContain('moved back into range');
   });
 
   it('calls out a biomarker that remains above range', () => {
-    const { summary } = getAiSuggestion([result({ name: 'hs-CRP', label: 'Above range', status: 'above' })]);
+    const { summary } = getAiSuggestion([
+      result({ name: 'hs-CRP', label: 'Above range', status: 'above' }),
+    ]);
 
     expect(summary).toContain('hs-CRP');
     expect(summary).toContain('above the reference range');

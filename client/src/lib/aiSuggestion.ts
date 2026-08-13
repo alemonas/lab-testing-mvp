@@ -51,7 +51,9 @@ export function getAiSuggestion(results: RecentResult[]): AiSuggestion {
   }
 
   if (sentences.length === 0) {
-    sentences.push('All recent results are within their reference ranges — nothing stands out to flag right now.');
+    sentences.push(
+      'All recent results are within their reference ranges — nothing stands out to flag right now.',
+    );
   }
 
   return { summary: sentences.join(' '), disclaimer: AI_DISCLAIMER };
