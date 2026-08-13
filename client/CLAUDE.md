@@ -69,14 +69,14 @@ network latency. A future `httpPatientApi` implementing the same interface again
 
 ### What's real vs. mocked here
 
-| Piece | Status | Why |
-|---|---|---|
-| Component structure, layout, state handling (loading/error/data) | Real | This is what's being evaluated. |
-| `BiomarkerHistoryEntry[]` data shape | Real | Copied field-for-field from the backend's actual response type. |
-| The data itself (patient + biomarker readings) | **Mocked** | Per the brief. Uses the backend's already-seeded `patient-maria-alvarez` and `panel-longevity-baseline` biomarker set (see [seed.ts](../server/src/data/seed.ts)) so the mock lines up with real seeded data — pointing at the live endpoint later needs no ID changes. |
-| "Recent results" (latest value per biomarker) | **Derived, not a real endpoint** | The backend has no dedicated endpoint for this — a real frontend would derive it client-side from `BiomarkerHistoryEntry[]` exactly as this one does (`src/lib/recentResults.ts`). Not a mocking shortcut. |
-| AI suggestion | **Mocked / rule-based** | A local, deterministic function (`src/lib/aiSuggestion.ts`) inspecting the derived recent-results — not a live LLM call. Explicitly a bonus feature per the brief; disclosed here the same way the backend discloses its own stubs. |
-| Auth / session | **Not implemented** | No login, no token. The UI is designed as if it will sit behind one — see "PHI handling" below — same disclosure logic as the backend's no-auth stub. |
+| Piece                                                            | Status                           | Why                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Component structure, layout, state handling (loading/error/data) | Real                             | This is what's being evaluated.                                                                                                                                                                                                                                         |
+| `BiomarkerHistoryEntry[]` data shape                             | Real                             | Copied field-for-field from the backend's actual response type.                                                                                                                                                                                                         |
+| The data itself (patient + biomarker readings)                   | **Mocked**                       | Per the brief. Uses the backend's already-seeded `patient-maria-alvarez` and `panel-longevity-baseline` biomarker set (see [seed.ts](../server/src/data/seed.ts)) so the mock lines up with real seeded data — pointing at the live endpoint later needs no ID changes. |
+| "Recent results" (latest value per biomarker)                    | **Derived, not a real endpoint** | The backend has no dedicated endpoint for this — a real frontend would derive it client-side from `BiomarkerHistoryEntry[]` exactly as this one does (`src/lib/recentResults.ts`). Not a mocking shortcut.                                                              |
+| AI suggestion                                                    | **Mocked / rule-based**          | A local, deterministic function (`src/lib/aiSuggestion.ts`) inspecting the derived recent-results — not a live LLM call. Explicitly a bonus feature per the brief; disclosed here the same way the backend discloses its own stubs.                                     |
+| Auth / session                                                   | **Not implemented**              | No login, no token. The UI is designed as if it will sit behind one — see "PHI handling" below — same disclosure logic as the backend's no-auth stub.                                                                                                                   |
 
 ## Design source
 
@@ -87,20 +87,20 @@ label.
 
 **Tailwind theme tokens** (from the mockup):
 
-| Token | Value | Use |
-|---|---|---|
-| `bg` | `#fafaf8` | page background |
-| `card` | `#fff` | card background |
-| `border` | `#e5e3dc` | card/divider borders |
-| `text` | `#1a1a1a` | primary text |
-| `muted` | `#6b6a63` | secondary text |
-| `muted-2` | `#9a988e` | tertiary text (axis labels, timestamps) |
-| `accent` | `#1D9E75` | chart line, in-progress/positive accents |
-| `accent-dark` | `#0F6E56` | latest data point, "good" status text |
-| `chip` | `#f1efe8` | result-card background |
-| `disclaimer-bg` | `#faeeda` | AI disclaimer strip background |
-| `disclaimer-text` | `#633806` | AI disclaimer strip text |
-| `select-border` | `#d3d1c7` | form control borders |
+| Token             | Value     | Use                                      |
+| ----------------- | --------- | ---------------------------------------- |
+| `bg`              | `#fafaf8` | page background                          |
+| `card`            | `#fff`    | card background                          |
+| `border`          | `#e5e3dc` | card/divider borders                     |
+| `text`            | `#1a1a1a` | primary text                             |
+| `muted`           | `#6b6a63` | secondary text                           |
+| `muted-2`         | `#9a988e` | tertiary text (axis labels, timestamps)  |
+| `accent`          | `#1D9E75` | chart line, in-progress/positive accents |
+| `accent-dark`     | `#0F6E56` | latest data point, "good" status text    |
+| `chip`            | `#f1efe8` | result-card background                   |
+| `disclaimer-bg`   | `#faeeda` | AI disclaimer strip background           |
+| `disclaimer-text` | `#633806` | AI disclaimer strip text                 |
+| `select-border`   | `#d3d1c7` | form control borders                     |
 
 ## Healthcare-software feel — not a generic dashboard
 

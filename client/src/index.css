@@ -15,8 +15,7 @@
   --color-disclaimer-ink: #633806;
   --color-select-border: #d3d1c7;
 
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 body {
