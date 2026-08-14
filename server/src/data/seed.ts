@@ -19,6 +19,7 @@ import { dataStore } from './dataStore.js';
 const labs = [
   createLab({ id: 'lab-quest', name: 'Quest Diagnostics', protocol: 'HL7' }),
   createLab({ id: 'lab-labcorp', name: 'LabCorp', protocol: 'FHIR' }),
+  createLab({ id: 'lab-umbrellacorp', name: 'UmbrellaCorp', protocol: 'FHIR' }),
 ];
 
 const testPanels = [

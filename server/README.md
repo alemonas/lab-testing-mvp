@@ -18,7 +18,7 @@ that reads as intentional scoping rather than gaps.
 | API routes, request/response validation, error handling | Real | This is what's being evaluated — the actual behavior a client would see. |
 | `LabOrder` state machine (`submit`/`accept`/`receiveResult`/`cancel`) | Real | Owns its own guarded transitions; invalid transitions throw rather than silently no-op. |
 | Idempotent order submission & result ingestion | Real | Keyed off a client idempotency key (orders) and the lab's own external order id (results) — retrying either doesn't duplicate state. |
-| `QuestAdapter` / `LabCorpAdapter` | **Simulated** | Both build/parse realistic HL7v2- and FHIR-shaped payloads, but neither makes a live network call to Quest or LabCorp — there's nothing to call. `submitOrder` fabricates a plausible accession number and message; `parseResult` reads the same shape back. |
+| `Hl7Adapter` / `FhirAdapter` | **Simulated** | Both build/parse realistic HL7v2- and FHIR-shaped payloads, but neither makes a live network call — there's nothing to call. `submitOrder` fabricates a plausible accession number and message; `parseResult` reads the same shape back. Each instance is shared by every lab configured with that protocol, not tied to one specific lab. |
 | Data store (JSON file) | **Substituted for Firestore** | Firestore is the intended target per the product brief but is overkill for a time-boxed build. `src/data/` is a thin data-access layer over a single JSON file (`src/data/db.json`), shaped exactly like the intended Firestore documents/collections (`{ [id]: doc }` per top-level collection). Swapping in real Firestore later means replacing `JsonDataStore` — nothing above the data-access layer would change. |
 | Authentication / authorization | **Not implemented** | No login, no tokens, no request is rejected for lacking credentials. `src/api/app.ts` has a comment marking exactly where JWT auth middleware would sit (verify a bearer token, attach the authenticated identity to `req`, reject unauthenticated requests) — disclosed and deliberate, same substitution logic as the data store. |
 | AI features (trend insights, etc.) | **Not built here** | Explicitly scoped as a frontend bonus feature, not part of this backend. |
@@ -35,16 +35,18 @@ Integration abstraction layer
         |                 — LabAdapter interface (strategy/factory pattern)
    +----+----+
    |         |
-QuestAdapter  LabCorpAdapter
+Hl7Adapter    FhirAdapter
    |         |
    HL7        FHIR         (both stubbed/simulated, not live)
         |
 Data access layer (JSON file, Firestore-shaped)
 ```
 
-The `LabAdapter` interface (`submitOrder`, `parseResult`) is the centerpiece: adding a new
-lab means writing one adapter class, not touching any caller. `AdapterFactory` selects the
-adapter for an order by looking up its lab's integration protocol.
+The `LabAdapter` interface (`submitOrder`, `parseResult`) is the centerpiece. `AdapterFactory`
+selects the adapter for an order by looking up its lab's integration protocol — one adapter
+instance is shared by every lab that speaks that protocol, so adding a lab that reuses an
+existing protocol needs zero new code; adding a lab with a genuinely new protocol means
+writing one adapter class, without touching any caller.
 
 No separate Domain layer, formal Repository interfaces, or domain events — considered and
 deliberately deferred to keep build scope proportional. A reasonable next evolution if this
@@ -173,7 +175,7 @@ route. Each test spins up its own temp JSON file via `JsonDataStore`, so tests d
 src/
   api/          routes, controllers, request validation, error handling
   services/     orchestration (LabOrderService, ResultService, PatientService)
-  adapters/     LabAdapter interface + QuestAdapter/LabCorpAdapter + factory
+  adapters/     LabAdapter interface + Hl7Adapter/FhirAdapter + factory
   data/         JSON data-access layer, db.json, seed script
   models/       Patient, Lab, TestPanel, LabOrder, LabResult
 tests/          mirrors src/, one test file per module

@@ -4,16 +4,20 @@ import { createLabResult, type BiomarkerReading, type LabResult } from '../model
 import type { LabAdapter, LabOrderSubmissionResult } from './labAdapter.js';
 
 /**
- * FHIR-flavored adapter for LabCorp. No live network call is made —
- * submission builds a FHIR `ServiceRequest` resource; result parsing reads
- * a FHIR `Bundle` containing one `DiagnosticReport` and its `Observation`
- * resources. Field layout is simplified where exact FHIR conformance
- * wouldn't add anything, but stays consistent between what submitOrder
- * builds and what parseResult reads (e.g. `DiagnosticReport.basedOn`
- * echoes our `LabOrder.id`, `DiagnosticReport.identifier` carries
- * LabCorp's own accession-equivalent id).
+ * FHIR-flavored adapter shared by every Lab configured with protocol
+ * 'FHIR' (currently LabCorp and UmbrellaCorp). No live network call is
+ * made — submission builds a FHIR `ServiceRequest` resource; result
+ * parsing reads a FHIR `Bundle` containing one `DiagnosticReport` and its
+ * `Observation` resources. Field layout is simplified where exact FHIR
+ * conformance wouldn't add anything, but stays consistent between what
+ * submitOrder builds and what parseResult reads (e.g. `DiagnosticReport.
+ * basedOn` echoes our `LabOrder.id`, `DiagnosticReport.identifier` carries
+ * the lab's own accession-equivalent id). Every field that identifies the
+ * lab is read from `order.labId`/the resource references rather than
+ * hardcoded, so this instance stays correct for any lab on the FHIR
+ * protocol, not just LabCorp.
  */
-export class LabCorpAdapter implements LabAdapter {
+export class FhirAdapter implements LabAdapter {
   async submitOrder(order: LabOrder): Promise<LabOrderSubmissionResult> {
     const serviceRequest = buildServiceRequest(order);
     const externalOrderId = `LC-${randomUUID().slice(0, 8).toUpperCase()}`;
@@ -23,7 +27,7 @@ export class LabCorpAdapter implements LabAdapter {
 
   parseResult(payload: unknown): LabResult {
     if (!isRecord(payload) || payload.resourceType !== 'Bundle' || !Array.isArray(payload.entry)) {
-      throw new Error('LabCorpAdapter.parseResult expects a FHIR Bundle payload');
+      throw new Error('FhirAdapter.parseResult expects a FHIR Bundle payload');
     }
 
     const resources = (payload.entry as unknown[])
@@ -37,7 +41,7 @@ export class LabCorpAdapter implements LabAdapter {
 
     if (!diagnosticReport || observations.length === 0) {
       throw new Error(
-        'LabCorpAdapter.parseResult: Bundle is missing a DiagnosticReport or Observation resources',
+        'FhirAdapter.parseResult: Bundle is missing a DiagnosticReport or Observation resources',
       );
     }
 
@@ -47,7 +51,7 @@ export class LabCorpAdapter implements LabAdapter {
     const labId = readReference(diagnosticReport, 'performer');
 
     if (!labOrderId || !externalOrderId || !patientId || !labId) {
-      throw new Error('LabCorpAdapter.parseResult: DiagnosticReport is missing required references');
+      throw new Error('FhirAdapter.parseResult: DiagnosticReport is missing required references');
     }
 
     const effectiveDateTime = diagnosticReport.effectiveDateTime;
@@ -127,7 +131,7 @@ function parseObservation(resource: Record<string, unknown>): BiomarkerReading {
 
   if (value === undefined || low === undefined || high === undefined) {
     throw new Error(
-      `LabCorpAdapter.parseResult: Observation "${biomarkerId || '(unknown)'}" is missing a value or reference range`,
+      `FhirAdapter.parseResult: Observation "${biomarkerId || '(unknown)'}" is missing a value or reference range`,
     );
   }
 

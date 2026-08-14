@@ -78,7 +78,7 @@ Integration abstraction layer
         |                 — LabAdapter interface (strategy/factory pattern)
    +----+----+
    |         |
-QuestAdapter  LabCorpAdapter
+Hl7Adapter    FhirAdapter
    |         |
    HL7        FHIR         (both stubbed/simulated, not live)
         |
@@ -99,13 +99,18 @@ interface LabAdapter {
 }
 ```
 
-`QuestAdapter` implements this using HL7-flavored mapping (e.g. ORM^O01-shaped segments);
-`LabCorpAdapter` using FHIR-flavored mapping (`ServiceRequest` / `Observation`). A factory
-selects the adapter based on the order's `labId`. Both adapters simulate a realistic
-response rather than calling out to a live endpoint. This single pattern is the primary
-evidence for extensibility ("add a lab = add one adapter class"), scalability, OOP design
-pattern usage, and clean separation of concerns — prioritize polishing this over anything
-else in the codebase.
+`Hl7Adapter` implements this using HL7-flavored mapping (e.g. ORM^O01-shaped segments);
+`FhirAdapter` using FHIR-flavored mapping (`ServiceRequest` / `Observation`). Adapters are
+named for the protocol they speak, not the lab that motivated writing them — the factory
+looks up the order's `labId` to find that lab's `protocol`, then dispatches to the single
+adapter instance registered for that protocol, so every lab configured with a given
+protocol shares one adapter. Both adapters simulate a realistic response rather than
+calling out to a live endpoint, and both derive every lab-identifying field (facility
+codes, resource references) from the order/lab data rather than hardcoding it, so they
+stay correct for any lab on that protocol. This single pattern is the primary evidence for
+extensibility ("add a lab on an existing protocol = zero new code; add a lab on a new
+protocol = one adapter class"), scalability, OOP design pattern usage, and clean separation
+of concerns — prioritize polishing this over anything else in the codebase.
 
 ### LabOrder as a rich model (not anemic)
 

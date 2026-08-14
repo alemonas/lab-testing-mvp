@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { QuestAdapter } from '../../src/adapters/questAdapter.js';
+import { Hl7Adapter } from '../../src/adapters/hl7Adapter.js';
 import { LabOrder } from '../../src/models/labOrder.js';
 import type { TestPanel } from '../../src/models/testPanel.js';
 
@@ -22,7 +22,7 @@ function buildOrder(): LabOrder {
   });
 }
 
-/** Builds a fixture ORU^R01-shaped payload as Quest's system would send it back, referencing the accession number Quest assigned on submission. */
+/** Builds a fixture ORU^R01-shaped payload as an HL7 lab's system would send it back, referencing the accession number it assigned on submission. */
 function buildOruR01Fixture(order: LabOrder, externalOrderId: string): string {
   const segments = [
     'MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12T00:00:00.000Z||ORU^R01|msg_1|P|2.3',
@@ -34,10 +34,10 @@ function buildOruR01Fixture(order: LabOrder, externalOrderId: string): string {
   return segments.join('\r');
 }
 
-describe('QuestAdapter', () => {
+describe('Hl7Adapter', () => {
   describe('submitOrder', () => {
     it('returns a simulated accession number and an ORM^O01-shaped raw message', async () => {
-      const adapter = new QuestAdapter();
+      const adapter = new Hl7Adapter();
       const order = buildOrder();
 
       const result = await adapter.submitOrder(order);
@@ -47,11 +47,20 @@ describe('QuestAdapter', () => {
       expect(result.rawMessage).toContain('ORM^O01');
       expect(result.rawMessage).toContain(`OBR|1|${order.id}`);
     });
+
+    it('addresses the message to the order\'s own lab, not a hardcoded facility', async () => {
+      const adapter = new Hl7Adapter();
+      const order = buildOrder();
+
+      const result = await adapter.submitOrder(order);
+
+      expect(result.rawMessage).toContain(`|${order.labId.toUpperCase()}|`);
+    });
   });
 
   describe('parseResult', () => {
     it('round-trips a submitted order into a matching LabResult', async () => {
-      const adapter = new QuestAdapter();
+      const adapter = new Hl7Adapter();
       const order = buildOrder();
 
       const submission = await adapter.submitOrder(order);
@@ -82,19 +91,19 @@ describe('QuestAdapter', () => {
     });
 
     it('throws for a non-string payload', () => {
-      const adapter = new QuestAdapter();
+      const adapter = new Hl7Adapter();
       expect(() => adapter.parseResult({ not: 'a string' })).toThrow(/string payload/);
     });
 
     it('throws when required segments are missing', () => {
-      const adapter = new QuestAdapter();
+      const adapter = new Hl7Adapter();
       const payload = 'MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12||ORU^R01|msg_1|P|2.3';
 
       expect(() => adapter.parseResult(payload)).toThrow(/PID, OBR, or OBX/);
     });
 
     it('throws when an OBX segment has a malformed reference range', () => {
-      const adapter = new QuestAdapter();
+      const adapter = new Hl7Adapter();
       const order = buildOrder();
       const segments = [
         'MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12||ORU^R01|msg_1|P|2.3',

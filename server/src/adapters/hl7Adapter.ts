@@ -8,14 +8,18 @@ const FIELD_SEPARATOR = '|';
 const COMPONENT_SEPARATOR = '^';
 
 /**
- * HL7-flavored adapter for Quest. No live network call is made — submission
+ * HL7-flavored adapter shared by every Lab configured with protocol 'HL7'
+ * (currently Quest Diagnostics). No live network call is made — submission
  * and result parsing both operate on realistic HL7v2-shaped pipe-delimited
  * messages (ORM^O01 for orders, ORU^R01 for results). Field layout is
  * simplified where exact HL7 conformance wouldn't add anything (e.g. ISO
  * timestamps instead of HL7's YYYYMMDDHHMMSS), but segment/field positions
  * are consistent between what submitOrder builds and what parseResult reads.
+ * The receiving application/facility fields are derived from `order.labId`
+ * (not a hardcoded lab name) so this instance stays correct for any lab
+ * that's configured with the HL7 protocol, not just Quest.
  */
-export class QuestAdapter implements LabAdapter {
+export class Hl7Adapter implements LabAdapter {
   async submitOrder(order: LabOrder): Promise<LabOrderSubmissionResult> {
     const messageControlId = randomUUID();
     const rawMessage = buildOrmO01Message(order, messageControlId);
@@ -26,7 +30,7 @@ export class QuestAdapter implements LabAdapter {
 
   parseResult(payload: unknown): LabResult {
     if (typeof payload !== 'string') {
-      throw new Error('QuestAdapter.parseResult expects an HL7-shaped string payload');
+      throw new Error('Hl7Adapter.parseResult expects an HL7-shaped string payload');
     }
 
     const segments = payload
@@ -42,17 +46,17 @@ export class QuestAdapter implements LabAdapter {
 
     if (!pid || !obr || obxSegments.length === 0) {
       throw new Error(
-        'QuestAdapter.parseResult: HL7 message is missing PID, OBR, or OBX segments',
+        'Hl7Adapter.parseResult: HL7 message is missing PID, OBR, or OBX segments',
       );
     }
 
     const patientId = pid[3];
     const labOrderId = obr[2]; // placer order number — our LabOrder id
-    const externalOrderId = obr[3]; // filler order number — Quest's accession number
+    const externalOrderId = obr[3]; // filler order number — the lab's accession number
     const labId = obr[5];
 
     if (!patientId || !labOrderId || !externalOrderId || !labId) {
-      throw new Error('QuestAdapter.parseResult: OBR/PID segment is missing required fields');
+      throw new Error('Hl7Adapter.parseResult: OBR/PID segment is missing required fields');
     }
 
     return createLabResult({
@@ -69,14 +73,15 @@ export class QuestAdapter implements LabAdapter {
 
 function buildOrmO01Message(order: LabOrder, messageControlId: string): string {
   const panel = order.panelSnapshot;
+  const receivingApplication = order.labId.toUpperCase();
   const segments = [
     [
       'MSH',
       '^~\\&',
       'READYRX',
       'READYRX_LAB',
-      'QUEST',
-      'QUEST_LAB',
+      receivingApplication,
+      `${receivingApplication}_LAB`,
       order.createdAt,
       '',
       'ORM^O01',
@@ -99,7 +104,7 @@ function parseObxSegment(fields: string[]): BiomarkerReading {
   const high = rangeParts[1];
 
   if (low === undefined || high === undefined || Number.isNaN(low) || Number.isNaN(high)) {
-    throw new Error('QuestAdapter.parseResult: OBX segment has a malformed reference range');
+    throw new Error('Hl7Adapter.parseResult: OBX segment has a malformed reference range');
   }
 
   return {

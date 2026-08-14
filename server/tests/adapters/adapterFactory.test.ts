@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AdapterFactory } from '../../src/adapters/adapterFactory.js';
-import { LabCorpAdapter } from '../../src/adapters/labCorpAdapter.js';
-import { QuestAdapter } from '../../src/adapters/questAdapter.js';
+import { FhirAdapter } from '../../src/adapters/fhirAdapter.js';
+import { Hl7Adapter } from '../../src/adapters/hl7Adapter.js';
 import { JsonDataStore } from '../../src/data/jsonDataStore.js';
 
 describe('AdapterFactory', () => {
@@ -36,14 +36,14 @@ describe('AdapterFactory', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it('returns a QuestAdapter for an HL7 lab', async () => {
+  it('returns an Hl7Adapter for an HL7 lab', async () => {
     const adapter = await factory.getAdapter('lab-quest');
-    expect(adapter).toBeInstanceOf(QuestAdapter);
+    expect(adapter).toBeInstanceOf(Hl7Adapter);
   });
 
-  it('returns a LabCorpAdapter for a FHIR lab', async () => {
+  it('returns a FhirAdapter for a FHIR lab', async () => {
     const adapter = await factory.getAdapter('lab-labcorp');
-    expect(adapter).toBeInstanceOf(LabCorpAdapter);
+    expect(adapter).toBeInstanceOf(FhirAdapter);
   });
 
   it('throws when the labId has no matching Lab', async () => {

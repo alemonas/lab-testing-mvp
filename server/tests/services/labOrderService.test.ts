@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdapterFactory } from '../../src/adapters/adapterFactory.js';
-import { QuestAdapter } from '../../src/adapters/questAdapter.js';
+import { Hl7Adapter } from '../../src/adapters/hl7Adapter.js';
 import { JsonDataStore } from '../../src/data/jsonDataStore.js';
 import type { LabOrderRecord } from '../../src/models/labOrder.js';
 import type { TestPanel } from '../../src/models/testPanel.js';
@@ -82,7 +82,7 @@ describe('LabOrderService', () => {
   describe('submit', () => {
     it('submits via the adapter and transitions the order to accepted', async () => {
       const submitOrderSpy = vi
-        .spyOn(QuestAdapter.prototype, 'submitOrder')
+        .spyOn(Hl7Adapter.prototype, 'submitOrder')
         .mockResolvedValue({ externalOrderId: 'QST-TEST1234', rawMessage: 'raw' });
 
       const draft = await service.createDraft(draftInput);
@@ -98,7 +98,7 @@ describe('LabOrderService', () => {
 
     it('is idempotent — retrying submit does not call the adapter again', async () => {
       const submitOrderSpy = vi
-        .spyOn(QuestAdapter.prototype, 'submitOrder')
+        .spyOn(Hl7Adapter.prototype, 'submitOrder')
         .mockResolvedValue({ externalOrderId: 'QST-TEST1234', rawMessage: 'raw' });
 
       const draft = await service.createDraft(draftInput);

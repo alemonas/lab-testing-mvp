@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LabCorpAdapter } from '../../src/adapters/labCorpAdapter.js';
+import { FhirAdapter } from '../../src/adapters/fhirAdapter.js';
 import { LabOrder } from '../../src/models/labOrder.js';
 import type { TestPanel } from '../../src/models/testPanel.js';
 
@@ -22,7 +22,7 @@ function buildOrder(): LabOrder {
   });
 }
 
-/** Builds a fixture FHIR Bundle as LabCorp's system would send it back, referencing the id LabCorp assigned on submission. */
+/** Builds a fixture FHIR Bundle as a FHIR lab's system would send it back, referencing the id it assigned on submission. */
 function buildResultBundle(order: LabOrder, externalOrderId: string): unknown {
   return {
     resourceType: 'Bundle',
@@ -62,10 +62,10 @@ function buildResultBundle(order: LabOrder, externalOrderId: string): unknown {
   };
 }
 
-describe('LabCorpAdapter', () => {
+describe('FhirAdapter', () => {
   describe('submitOrder', () => {
     it('returns a simulated external id and a FHIR ServiceRequest raw message', async () => {
-      const adapter = new LabCorpAdapter();
+      const adapter = new FhirAdapter();
       const order = buildOrder();
 
       const result = await adapter.submitOrder(order);
@@ -76,13 +76,14 @@ describe('LabCorpAdapter', () => {
         resourceType: 'ServiceRequest',
         id: order.id,
         subject: { reference: `Patient/${order.patientId}` },
+        performer: [{ reference: `Organization/${order.labId}` }],
       });
     });
   });
 
   describe('parseResult', () => {
     it('round-trips a submitted order into a matching LabResult', async () => {
-      const adapter = new LabCorpAdapter();
+      const adapter = new FhirAdapter();
       const order = buildOrder();
 
       const submission = await adapter.submitOrder(order);
@@ -113,19 +114,19 @@ describe('LabCorpAdapter', () => {
     });
 
     it('throws for a non-Bundle payload', () => {
-      const adapter = new LabCorpAdapter();
+      const adapter = new FhirAdapter();
       expect(() => adapter.parseResult({ resourceType: 'Patient' })).toThrow(/FHIR Bundle/);
     });
 
     it('throws when the Bundle is missing a DiagnosticReport or Observations', () => {
-      const adapter = new LabCorpAdapter();
+      const adapter = new FhirAdapter();
       const bundle = { resourceType: 'Bundle', type: 'collection', entry: [] };
 
       expect(() => adapter.parseResult(bundle)).toThrow(/DiagnosticReport or Observation/);
     });
 
     it('throws when an Observation is missing a value or reference range', () => {
-      const adapter = new LabCorpAdapter();
+      const adapter = new FhirAdapter();
       const order = buildOrder();
       const bundle = {
         resourceType: 'Bundle',

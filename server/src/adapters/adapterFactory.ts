@@ -1,12 +1,12 @@
 import type { JsonDataStore } from '../data/jsonDataStore.js';
 import type { Lab, LabProtocol } from '../models/lab.js';
 import type { LabAdapter } from './labAdapter.js';
-import { LabCorpAdapter } from './labCorpAdapter.js';
-import { QuestAdapter } from './questAdapter.js';
+import { FhirAdapter } from './fhirAdapter.js';
+import { Hl7Adapter } from './hl7Adapter.js';
 
 const adaptersByProtocol: Record<LabProtocol, LabAdapter> = {
-  HL7: new QuestAdapter(),
-  FHIR: new LabCorpAdapter(),
+  HL7: new Hl7Adapter(),
+  FHIR: new FhirAdapter(),
 };
 
 /**
