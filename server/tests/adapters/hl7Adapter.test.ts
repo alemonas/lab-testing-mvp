@@ -25,7 +25,7 @@ function buildOrder(): LabOrder {
 /** Builds a fixture ORU^R01-shaped payload as an HL7 lab's system would send it back, referencing the accession number it assigned on submission. */
 function buildOruR01Fixture(order: LabOrder, externalOrderId: string): string {
   const segments = [
-    'MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12T00:00:00.000Z||ORU^R01|msg_1|P|2.3',
+    'MSH|^~\\&|QUEST|QUEST_LAB|LABRX|LABRX_LAB|2026-08-12T00:00:00.000Z||ORU^R01|msg_1|P|2.3',
     `PID|1||${order.patientId}`,
     `OBR|1|${order.id}|${externalOrderId}|${panelSnapshot.id}^${panelSnapshot.name}|${order.labId}`,
     'OBX|1|NM|bm_ldl^LDL Cholesterol||85|mg/dL|0-100|||F',
@@ -97,7 +97,7 @@ describe('Hl7Adapter', () => {
 
     it('throws when required segments are missing', () => {
       const adapter = new Hl7Adapter();
-      const payload = 'MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12||ORU^R01|msg_1|P|2.3';
+      const payload = 'MSH|^~\\&|QUEST|QUEST_LAB|LABRX|LABRX_LAB|2026-08-12||ORU^R01|msg_1|P|2.3';
 
       expect(() => adapter.parseResult(payload)).toThrow(/PID, OBR, or OBX/);
     });
@@ -106,7 +106,7 @@ describe('Hl7Adapter', () => {
       const adapter = new Hl7Adapter();
       const order = buildOrder();
       const segments = [
-        'MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12||ORU^R01|msg_1|P|2.3',
+        'MSH|^~\\&|QUEST|QUEST_LAB|LABRX|LABRX_LAB|2026-08-12||ORU^R01|msg_1|P|2.3',
         `PID|1||${order.patientId}`,
         `OBR|1|${order.id}|QST-12345678|${panelSnapshot.id}^${panelSnapshot.name}|${order.labId}`,
         'OBX|1|NM|bm_ldl^LDL Cholesterol||85|mg/dL|not-a-range|||F',

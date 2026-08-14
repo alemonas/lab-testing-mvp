@@ -78,8 +78,8 @@ function buildOrmO01Message(order: LabOrder, messageControlId: string): string {
     [
       'MSH',
       '^~\\&',
-      'READYRX',
-      'READYRX_LAB',
+      'LABRX',
+      'LABRX_LAB',
       receivingApplication,
       `${receivingApplication}_LAB`,
       order.createdAt,

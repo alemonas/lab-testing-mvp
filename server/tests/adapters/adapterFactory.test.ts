@@ -13,7 +13,7 @@ describe('AdapterFactory', () => {
   let factory: AdapterFactory;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), 'readyrx-adapter-factory-'));
+    dir = await mkdtemp(path.join(tmpdir(), 'labrx-adapter-factory-'));
     const filePath = path.join(dir, 'db.json');
     await writeFile(
       filePath,

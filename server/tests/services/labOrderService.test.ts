@@ -30,7 +30,7 @@ describe('LabOrderService', () => {
   let service: LabOrderService;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), 'readyrx-lab-order-service-'));
+    dir = await mkdtemp(path.join(tmpdir(), 'labrx-lab-order-service-'));
     const filePath = path.join(dir, 'db.json');
     await writeFile(
       filePath,

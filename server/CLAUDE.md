@@ -1,4 +1,4 @@
-# ReadyRx Lab Platform — Backend (Node.js + TypeScript)
+# LabRx Lab Platform — Backend (Node.js + TypeScript)
 
 ## What this project is
 

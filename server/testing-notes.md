@@ -53,7 +53,7 @@ ids come from `panel-longevity-baseline` above.
 ```bash
 curl -X POST localhost:3000/results/webhook -H 'Content-Type: application/json' -d '{
   "labId": "lab-quest",
-  "payload": "MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12T12:00:00Z||ORU^R01|msg1|P|2.3\rPID|1||patient-maria-alvarez\rOBR|1|<order-id>|<externalOrderId>|panel-longevity-baseline^Longevity Baseline|lab-quest\rOBX|1|NM|biomarker-total-cholesterol^Total Cholesterol||178|mg/dL|125-200|||F\rOBX|2|NM|biomarker-ldl^LDL Cholesterol||88|mg/dL|0-100|||F\rOBX|3|NM|biomarker-hdl^HDL Cholesterol||52|mg/dL|40-60|||F\rOBX|4|NM|biomarker-triglycerides^Triglycerides||95|mg/dL|0-150|||F\rOBX|5|NM|biomarker-hba1c^Hemoglobin A1c||5.1|%|4-5.6|||F\rOBX|6|NM|biomarker-hs-crp^hs-CRP||0.6|mg/L|0-1|||F"
+  "payload": "MSH|^~\\&|QUEST|QUEST_LAB|LABRX|LABRX_LAB|2026-08-12T12:00:00Z||ORU^R01|msg1|P|2.3\rPID|1||patient-maria-alvarez\rOBR|1|<order-id>|<externalOrderId>|panel-longevity-baseline^Longevity Baseline|lab-quest\rOBX|1|NM|biomarker-total-cholesterol^Total Cholesterol||178|mg/dL|125-200|||F\rOBX|2|NM|biomarker-ldl^LDL Cholesterol||88|mg/dL|0-100|||F\rOBX|3|NM|biomarker-hdl^HDL Cholesterol||52|mg/dL|40-60|||F\rOBX|4|NM|biomarker-triglycerides^Triglycerides||95|mg/dL|0-150|||F\rOBX|5|NM|biomarker-hba1c^Hemoglobin A1c||5.1|%|4-5.6|||F\rOBX|6|NM|biomarker-hs-crp^hs-CRP||0.6|mg/L|0-1|||F"
 }'
 ```
 
@@ -202,7 +202,7 @@ curl -X POST localhost:3000/orders -H 'Content-Type: application/json' -d '{
 # 404 — webhook payload references an order that doesn't exist
 curl -X POST localhost:3000/results/webhook -H 'Content-Type: application/json' -d '{
   "labId": "lab-quest",
-  "payload": "MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12T12:00:00Z||ORU^R01|msg1|P|2.3\rPID|1||patient-maria-alvarez\rOBR|1|nonexistent-order-id|QST-00000000|panel-longevity-baseline^Longevity Baseline|lab-quest\rOBX|1|NM|biomarker-ldl^LDL Cholesterol||88|mg/dL|0-100|||F"
+  "payload": "MSH|^~\\&|QUEST|QUEST_LAB|LABRX|LABRX_LAB|2026-08-12T12:00:00Z||ORU^R01|msg1|P|2.3\rPID|1||patient-maria-alvarez\rOBR|1|nonexistent-order-id|QST-00000000|panel-longevity-baseline^Longevity Baseline|lab-quest\rOBX|1|NM|biomarker-ldl^LDL Cholesterol||88|mg/dL|0-100|||F"
 }'
 
 # 409 — cancel an order that's already resulted (use an order id from Scenario A/B)

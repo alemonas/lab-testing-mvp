@@ -1,4 +1,4 @@
-# ReadyRx Lab Platform — Backend
+# LabRx Lab Platform — Backend
 
 Backend API for a D2C lab-testing platform: patients get lab tests ordered at third-party
 labs (Quest, LabCorp), orders get routed to the right lab via the right protocol, and
@@ -153,7 +153,7 @@ curl -X POST localhost:3000/orders -H 'Content-Type: application/json' -d '{
 # 2. Simulate the lab's result callback (use the externalOrderId from step 1)
 curl -X POST localhost:3000/results/webhook -H 'Content-Type: application/json' -d '{
   "labId": "lab-quest",
-  "payload": "MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|...||ORU^R01|msg1|P|2.3\rPID|1||patient-maria-alvarez\rOBR|1|<order-id>|QST-XXXXXXXX|panel-longevity-baseline^Longevity Baseline|lab-quest\rOBX|1|NM|biomarker-ldl^LDL Cholesterol||88|mg/dL|0-100|||F"
+  "payload": "MSH|^~\\&|QUEST|QUEST_LAB|LABRX|LABRX_LAB|...||ORU^R01|msg1|P|2.3\rPID|1||patient-maria-alvarez\rOBR|1|<order-id>|QST-XXXXXXXX|panel-longevity-baseline^Longevity Baseline|lab-quest\rOBX|1|NM|biomarker-ldl^LDL Cholesterol||88|mg/dL|0-100|||F"
 }'
 # -> 201, order is now "resulted"
 

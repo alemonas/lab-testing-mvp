@@ -44,7 +44,7 @@ describe('patients API', () => {
   let app: Express;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), 'readyrx-patients-api-'));
+    dir = await mkdtemp(path.join(tmpdir(), 'labrx-patients-api-'));
     const filePath = path.join(dir, 'db.json');
     await writeFile(
       filePath,

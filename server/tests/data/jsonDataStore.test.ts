@@ -15,7 +15,7 @@ describe('JsonDataStore', () => {
   let store: JsonDataStore;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), 'readyrx-data-'));
+    dir = await mkdtemp(path.join(tmpdir(), 'labrx-data-'));
     filePath = path.join(dir, 'db.json');
     await writeFile(
       filePath,

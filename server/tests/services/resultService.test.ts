@@ -32,7 +32,7 @@ function buildAcceptedOrder(externalOrderId: string): LabOrder {
 /** Builds a fixture ORU^R01-shaped payload as Quest's system would send it back. */
 function buildOruR01Fixture(order: LabOrder, externalOrderId: string): string {
   const segments = [
-    'MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12T00:00:00.000Z||ORU^R01|msg_1|P|2.3',
+    'MSH|^~\\&|QUEST|QUEST_LAB|LABRX|LABRX_LAB|2026-08-12T00:00:00.000Z||ORU^R01|msg_1|P|2.3',
     `PID|1||${order.patientId}`,
     `OBR|1|${order.id}|${externalOrderId}|${testPanel.id}^${testPanel.name}|${order.labId}`,
     'OBX|1|NM|bm_ldl^LDL Cholesterol||85|mg/dL|0-100|||F',
@@ -46,7 +46,7 @@ describe('ResultService', () => {
   let service: ResultService;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), 'readyrx-result-service-'));
+    dir = await mkdtemp(path.join(tmpdir(), 'labrx-result-service-'));
     const filePath = path.join(dir, 'db.json');
     await writeFile(
       filePath,

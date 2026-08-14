@@ -1,7 +1,7 @@
 {
-  "name": "readyrx-server",
+  "name": "labrx-server",
   "version": "1.0.0",
-  "description": "ReadyRx lab testing platform — backend API",
+  "description": "LabRx lab testing platform — backend API",
   "private": true,
   "main": "dist/index.js",
   "scripts": {

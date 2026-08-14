@@ -30,7 +30,7 @@ const testPanel: TestPanel = {
 /** Builds the ORU^R01-shaped payload Quest would send back for a submitted order. */
 function buildOruR01Fixture(order: LabOrder, externalOrderId: string): string {
   const segments = [
-    'MSH|^~\\&|QUEST|QUEST_LAB|READYRX|READYRX_LAB|2026-08-12T00:00:00.000Z||ORU^R01|msg_1|P|2.3',
+    'MSH|^~\\&|QUEST|QUEST_LAB|LABRX|LABRX_LAB|2026-08-12T00:00:00.000Z||ORU^R01|msg_1|P|2.3',
     `PID|1||${order.patientId}`,
     `OBR|1|${order.id}|${externalOrderId}|${testPanel.id}^${testPanel.name}|${order.labId}`,
     'OBX|1|NM|bm_ldl^LDL Cholesterol||92|mg/dL|0-100|||F',
@@ -46,7 +46,7 @@ describe('order-to-biomarker-history flow', () => {
   let patientService: PatientService;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), 'readyrx-flow-'));
+    dir = await mkdtemp(path.join(tmpdir(), 'labrx-flow-'));
     const filePath = path.join(dir, 'db.json');
     await writeFile(
       filePath,
