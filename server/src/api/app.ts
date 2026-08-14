@@ -1,3 +1,4 @@
+import cors from 'cors';
 import express, { type Express } from 'express';
 import type { LabOrderService } from '../services/labOrderService.js';
 import type { PatientService } from '../services/patientService.js';
@@ -26,6 +27,7 @@ export interface ApiDependencies {
  */
 export function createApp(deps: ApiDependencies): Express {
   const app = express();
+  app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173' }));
   app.use(express.json());
 
   app.get('/health', (_req, res) => {

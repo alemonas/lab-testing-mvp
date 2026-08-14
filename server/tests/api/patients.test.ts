@@ -68,6 +68,22 @@ describe('patients API', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
+  describe('GET /patients/:id', () => {
+    it('returns the patient', async () => {
+      const res = await request(app).get(`/patients/${patient.id}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual(patient);
+    });
+
+    it('returns 404 for an unknown patient id', async () => {
+      const res = await request(app).get('/patients/pat_unknown');
+
+      expect(res.status).toBe(404);
+      expect(res.body.error).toMatch(/pat_unknown/);
+    });
+  });
+
   describe('GET /patients/:id/biomarkers', () => {
     it('returns the biomarker history grouped for a trend chart', async () => {
       const res = await request(app).get(`/patients/${patient.id}/biomarkers`);

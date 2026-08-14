@@ -27,6 +27,14 @@ export interface BiomarkerHistoryEntry {
 export class PatientService {
   constructor(private readonly dataStore: JsonDataStore) {}
 
+  async getPatient(patientId: string): Promise<Patient> {
+    const patient = await this.dataStore.getDoc<Patient>('patients', patientId);
+    if (!patient) {
+      throw new Error(`No Patient found for id "${patientId}"`);
+    }
+    return patient;
+  }
+
   async getBiomarkerHistory(patientId: string): Promise<BiomarkerHistoryEntry[]> {
     const patient = await this.dataStore.getDoc<Patient>('patients', patientId);
     if (!patient) {

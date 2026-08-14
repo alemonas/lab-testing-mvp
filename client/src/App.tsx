@@ -1,3 +1,4 @@
+import { mockPatientApi, type PatientApi } from './api/patientApi';
 import { ACTIVE_PATIENT_ID } from './config';
 import { usePatientDashboard } from './hooks/usePatientDashboard';
 import { getLatestReportedAt } from './lib/recentResults';
@@ -9,8 +10,12 @@ import { AiSuggestionCard } from './components/AiSuggestionCard';
 import { ComplianceFooter } from './components/ComplianceFooter';
 import { DashboardError, DashboardSkeleton } from './components/DashboardStates';
 
-function App() {
-  const state = usePatientDashboard(ACTIVE_PATIENT_ID);
+interface AppProps {
+  api?: PatientApi;
+}
+
+function App({ api = mockPatientApi }: AppProps = {}) {
+  const state = usePatientDashboard(ACTIVE_PATIENT_ID, api);
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-ink">

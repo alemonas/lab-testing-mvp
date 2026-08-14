@@ -68,6 +68,16 @@ describe('PatientService', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
+  describe('getPatient', () => {
+    it('returns the patient for a known id', async () => {
+      await expect(service.getPatient(patient.id)).resolves.toEqual(patient);
+    });
+
+    it('throws for an unknown patient id', async () => {
+      await expect(service.getPatient('pat_unknown')).rejects.toThrow(/pat_unknown/);
+    });
+  });
+
   describe('getBiomarkerHistory', () => {
     it('groups readings by biomarker, ordered chronologically within each series', async () => {
       await dataStore.setDoc(
