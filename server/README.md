@@ -43,10 +43,13 @@ Data access layer (JSON file, Firestore-shaped)
 ```
 
 The `LabAdapter` interface (`submitOrder`, `parseResult`) is the centerpiece. `AdapterFactory`
-selects the adapter for an order by looking up its lab's integration protocol — one adapter
-instance is shared by every lab that speaks that protocol, so adding a lab that reuses an
-existing protocol needs zero new code; adding a lab with a genuinely new protocol means
-writing one adapter class, without touching any caller.
+selects the adapter for an order from a protocol — one adapter instance is shared by every
+lab that speaks that protocol, so adding a lab that reuses an existing protocol needs zero
+new code; adding a lab with a genuinely new protocol means writing one adapter class,
+without touching any caller. The protocol defaults to the `Lab`'s own `protocol`, but a
+`LabOrder` can override it (snapshotted at creation, same as `panelSnapshot`) — this is what
+lets a single lab support more than one protocol across different orders, e.g. a legacy HL7
+interface for routine panels alongside a newer FHIR API for specialty ones.
 
 No separate Domain layer, formal Repository interfaces, or domain events — considered and
 deliberately deferred to keep build scope proportional. A reasonable next evolution if this
@@ -60,13 +63,15 @@ history, orders by lab/status, matching inbound lab callbacks back to orders) ra
 normalization:
 
 - **Patient** — root entity, referenced by `patientId` elsewhere (no nested subcollections).
-- **Lab** — reference/catalog: Quest and LabCorp, each with its integration protocol (HL7 or FHIR).
+- **Lab** — reference/catalog: Quest and LabCorp, each with a default integration protocol
+  (HL7 or FHIR) individual orders can override.
 - **TestPanel** — reference/catalog: an orderable panel, embedding its bounded biomarker list.
 - **LabOrder** — the request to run a panel for a patient at a lab. Rich model: owns its own
   guarded `LabOrderStatus` transitions (`draft → submitted → accepted → resulted`, or
-  `cancelled` from any pre-resulted state) and snapshots the `TestPanel` (with reference
-  ranges) at creation time — a compliance/audit requirement, so a past order still shows
-  what was true when it was placed even if the catalog changes later.
+  `cancelled` from any pre-resulted state) and snapshots both the `TestPanel` (with reference
+  ranges) and the resolved integration `protocol` at creation time — a compliance/audit
+  requirement, so a past order still shows what was true when it was placed even if the
+  catalog or the lab's default protocol changes later.
 - **LabResult** — the reported-back result. Embeds its bounded biomarker readings and links
   back to its order by both the internal `labOrderId` and the lab's own `externalOrderId`
   (the field idempotent webhook matching keys off).
@@ -121,7 +126,7 @@ patient), `409` for an invalid state transition, `500` for anything unexpected.
 
 | Method & path | Description |
 |---|---|
-| `POST /orders` | Creates a draft order and immediately submits it to the lab. Body: `{ patientId, labId, testPanelId, idempotencyKey }`. Returns `201` with the order once `accepted`. |
+| `POST /orders` | Creates a draft order and immediately submits it to the lab. Body: `{ patientId, labId, testPanelId, idempotencyKey, protocol? }` — `protocol` (`HL7`\|`FHIR`) overrides the lab's default for this order only; omit to use the lab's default. Returns `201` with the order once `accepted`. |
 | `GET /orders/:id` | Fetches a single order by id. |
 | `GET /orders` | Lists orders, optionally filtered by `?labId=` and/or `?status=` (`draft`\|`submitted`\|`accepted`\|`resulted`\|`cancelled`). |
 | `POST /orders/:id/cancel` | Cancels an order. `409` if it's already `resulted` or `cancelled`. |
@@ -130,7 +135,7 @@ patient), `409` for an invalid state transition, `500` for anything unexpected.
 
 | Method & path | Description |
 |---|---|
-| `POST /results/webhook` | Simulated inbound lab callback. Body: `{ labId, payload }` — `payload` is the raw HL7-shaped string (Quest) or FHIR `Bundle` object (LabCorp) the lab would send back. Matches the payload to its order by external order id, transitions the order to `resulted`, and persists the `LabResult`. `404` if no order matches. |
+| `POST /results/webhook` | Simulated inbound lab callback. Body: `{ labId, payload, protocol? }` — `payload` is the raw HL7-shaped string or FHIR `Bundle` object the lab would send back, and `protocol` declares which shape it's in (defaults to the lab's default protocol). Explicit because, unlike order submission, which order a payload belongs to isn't known until *after* it's parsed — protocol can't be inferred from the order the way it can on the outbound side. Matches the payload to its order by external order id, transitions the order to `resulted`, and persists the `LabResult`. `404` if no order matches. |
 
 ### Patients
 

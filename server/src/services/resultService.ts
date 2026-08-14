@@ -1,5 +1,6 @@
 import type { AdapterFactory } from '../adapters/adapterFactory.js';
 import type { JsonDataStore } from '../data/jsonDataStore.js';
+import type { LabProtocol } from '../models/lab.js';
 import { LabOrder, type LabOrderRecord } from '../models/labOrder.js';
 import type { LabResult } from '../models/labResult.js';
 
@@ -23,9 +24,17 @@ export class ResultService {
    * Idempotent by the order's status: a payload for an already-resulted
    * order returns the previously stored LabResult instead of re-applying
    * the transition (which the LabOrder model would reject anyway).
+   *
+   * `protocol` lets the caller declare which protocol this payload is
+   * shaped as, overriding the lab's default — unlike order submission,
+   * this can't be derived from the matching LabOrder, since which order
+   * it is isn't known until *after* the payload is parsed. In a real
+   * deployment this is implicit in which callback URL/credentials
+   * received the request; here the caller (standing in for the lab)
+   * states it explicitly, same as it already does for `labId`.
    */
-  async receiveResult(labId: string, payload: unknown): Promise<LabResult> {
-    const adapter = await this.adapterFactory.getAdapter(labId);
+  async receiveResult(labId: string, payload: unknown, protocol?: LabProtocol): Promise<LabResult> {
+    const adapter = await this.adapterFactory.getAdapter(labId, protocol);
     const parsed = adapter.parseResult(payload);
 
     const order = await this.findOrderByExternalOrderId(parsed.externalOrderId);

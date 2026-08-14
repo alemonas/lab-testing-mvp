@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { AdapterFactory } from '../adapters/adapterFactory.js';
 import type { JsonDataStore } from '../data/jsonDataStore.js';
+import type { LabProtocol } from '../models/lab.js';
 import { LabOrder, type LabOrderRecord, type LabOrderStatus } from '../models/labOrder.js';
 import type { TestPanel } from '../models/testPanel.js';
 
@@ -10,6 +11,8 @@ export interface CreateDraftOrderInput {
   testPanelId: string;
   /** Client-generated key; retrying createDraft with the same key returns the existing order instead of creating a duplicate. */
   idempotencyKey: string;
+  /** Overrides the lab's default integration protocol for this order; defaults to the Lab's own protocol when omitted. */
+  protocol?: LabProtocol;
 }
 
 /**
@@ -38,12 +41,15 @@ export class LabOrderService {
       throw new Error(`No TestPanel found for id "${input.testPanelId}"`);
     }
 
+    const protocol = await this.adapterFactory.resolveProtocol(input.labId, input.protocol);
+
     const order = new LabOrder({
       id: randomUUID(),
       patientId: input.patientId,
       labId: input.labId,
       idempotencyKey: input.idempotencyKey,
       panelSnapshot: panel,
+      protocol,
     });
 
     await this.persist(order);
@@ -64,7 +70,7 @@ export class LabOrderService {
       order.submit();
       await this.persist(order);
 
-      const adapter = await this.adapterFactory.getAdapter(order.labId);
+      const adapter = await this.adapterFactory.getAdapter(order.labId, order.protocol);
       const submission = await adapter.submitOrder(order);
 
       order.accept(submission.externalOrderId);

@@ -19,6 +19,7 @@ function buildOrder(): LabOrder {
     labId: 'lab_quest',
     idempotencyKey: 'idem_1',
     panelSnapshot,
+    protocol: 'HL7',
   });
 }
 

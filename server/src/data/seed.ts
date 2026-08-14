@@ -225,6 +225,7 @@ async function seedResultedOrder(patientId: string, labId: string, panel: TestPa
     labId,
     idempotencyKey: `seed-${draw.orderId}`,
     panelSnapshot: panel,
+    protocol: 'FHIR', // matches lab-labcorp's default protocol, the only lab seedResultedOrder is called with
   });
   order.submit();
   order.accept(draw.externalOrderId);

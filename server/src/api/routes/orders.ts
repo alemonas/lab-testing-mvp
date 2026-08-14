@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { LabOrderStatus } from '../../models/labOrder.js';
 import type { LabOrderService } from '../../services/labOrderService.js';
 import { HttpError } from '../httpError.js';
-import { optionalString, requireString } from '../validation.js';
+import { optionalProtocol, optionalString, requireString } from '../validation.js';
 
 const ORDER_STATUSES: readonly LabOrderStatus[] = [
   'draft',
@@ -17,13 +17,20 @@ export function createOrdersRouter(labOrderService: LabOrderService): Router {
   const router = Router();
 
   router.post('/', async (req, res) => {
-    const { patientId, labId, testPanelId, idempotencyKey } = req.body ?? {};
+    const { patientId, labId, testPanelId, idempotencyKey, protocol } = req.body ?? {};
     requireString(patientId, 'patientId');
     requireString(labId, 'labId');
     requireString(testPanelId, 'testPanelId');
     requireString(idempotencyKey, 'idempotencyKey');
+    const resolvedProtocol = optionalProtocol(protocol, 'protocol');
 
-    const draft = await labOrderService.createDraft({ patientId, labId, testPanelId, idempotencyKey });
+    const draft = await labOrderService.createDraft({
+      patientId,
+      labId,
+      testPanelId,
+      idempotencyKey,
+      protocol: resolvedProtocol,
+    });
     const order = await labOrderService.submit(draft.id);
 
     res.status(201).json(order);

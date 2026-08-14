@@ -92,6 +92,25 @@ describe('orders API', () => {
       expect(res.status).toBe(404);
       expect(res.body.error).toMatch(/lab_unknown/);
     });
+
+    it('submits via an explicit protocol override instead of the lab default', async () => {
+      const res = await request(app)
+        .post('/orders')
+        .send({ ...validOrderInput, protocol: 'FHIR' });
+
+      expect(res.status).toBe(201);
+      expect(res.body.protocol).toBe('FHIR');
+      expect(res.body.externalOrderId).toMatch(/^LC-/);
+    });
+
+    it('returns 400 for an invalid protocol override', async () => {
+      const res = await request(app)
+        .post('/orders')
+        .send({ ...validOrderInput, protocol: 'not-a-protocol' });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/protocol/);
+    });
   });
 
   describe('GET /orders/:id', () => {

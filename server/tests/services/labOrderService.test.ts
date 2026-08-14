@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdapterFactory } from '../../src/adapters/adapterFactory.js';
+import { FhirAdapter } from '../../src/adapters/fhirAdapter.js';
 import { Hl7Adapter } from '../../src/adapters/hl7Adapter.js';
 import { JsonDataStore } from '../../src/data/jsonDataStore.js';
 import type { LabOrderRecord } from '../../src/models/labOrder.js';
@@ -52,14 +53,21 @@ describe('LabOrderService', () => {
   });
 
   describe('createDraft', () => {
-    it('creates a draft order snapshotting the panel', async () => {
+    it('creates a draft order snapshotting the panel and the lab default protocol', async () => {
       const order = await service.createDraft(draftInput);
 
       expect(order.status).toBe('draft');
       expect(order.panelSnapshot).toEqual(testPanel);
+      expect(order.protocol).toBe('HL7');
 
       const stored = await dataStore.getDoc('labOrders', order.id);
       expect(stored).toBeDefined();
+    });
+
+    it('snapshots an explicit protocol override instead of the lab default', async () => {
+      const order = await service.createDraft({ ...draftInput, protocol: 'FHIR' });
+
+      expect(order.protocol).toBe('FHIR');
     });
 
     it('is idempotent by idempotencyKey — does not create a duplicate order', async () => {
@@ -112,6 +120,20 @@ describe('LabOrderService', () => {
 
     it('throws for an unknown order id', async () => {
       await expect(service.submit('order_unknown')).rejects.toThrow(/order_unknown/);
+    });
+
+    it("submits via the order's own protocol override, not the lab's HL7 default", async () => {
+      const submitOrderSpy = vi
+        .spyOn(FhirAdapter.prototype, 'submitOrder')
+        .mockResolvedValue({ externalOrderId: 'LC-TEST1234', rawMessage: 'raw' });
+      const hl7Spy = vi.spyOn(Hl7Adapter.prototype, 'submitOrder');
+
+      const draft = await service.createDraft({ ...draftInput, protocol: 'FHIR' });
+      const submitted = await service.submit(draft.id);
+
+      expect(submitOrderSpy).toHaveBeenCalledTimes(1);
+      expect(hl7Spy).not.toHaveBeenCalled();
+      expect(submitted.externalOrderId).toBe('LC-TEST1234');
     });
   });
 
