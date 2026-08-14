@@ -15,6 +15,7 @@ function buildOrder(): LabOrder {
     labId: 'lab_quest',
     idempotencyKey: 'idem_1',
     panelSnapshot,
+    protocol: 'HL7',
   });
 }
 
@@ -24,6 +25,7 @@ describe('LabOrder construction', () => {
 
     expect(order.status).toBe('draft');
     expect(order.panelSnapshot).toBe(panelSnapshot);
+    expect(order.protocol).toBe('HL7');
     expect(order.idempotencyKey).toBe('idem_1');
     expect(order.createdAt).toEqual(expect.any(String));
   });
@@ -33,6 +35,7 @@ describe('LabOrder construction', () => {
     ['patientId', { patientId: '' }],
     ['labId', { labId: '' }],
     ['idempotencyKey', { idempotencyKey: '' }],
+    ['protocol', { protocol: undefined }],
   ])('throws when %s is missing', (field, override) => {
     expect(
       () =>
@@ -42,6 +45,7 @@ describe('LabOrder construction', () => {
           labId: 'lab_quest',
           idempotencyKey: 'idem_1',
           panelSnapshot,
+          protocol: 'HL7',
           ...override,
         }),
     ).toThrow(new RegExp(field));
@@ -56,6 +60,7 @@ describe('LabOrder construction', () => {
           labId: 'lab_quest',
           idempotencyKey: 'idem_1',
           panelSnapshot: undefined as unknown as TestPanel,
+          protocol: 'HL7',
         }),
     ).toThrow(/panelSnapshot/);
   });

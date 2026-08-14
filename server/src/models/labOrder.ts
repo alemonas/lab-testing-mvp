@@ -1,3 +1,4 @@
+import type { LabProtocol } from './lab.js';
 import type { TestPanel } from './testPanel.js';
 
 export type LabOrderStatus = 'draft' | 'submitted' | 'accepted' | 'resulted' | 'cancelled';
@@ -19,6 +20,13 @@ export interface CreateLabOrderInput {
    * frozen even if the catalog entry changes later.
    */
   panelSnapshot: TestPanel;
+  /**
+   * The integration protocol this order uses — the Lab's default unless
+   * AdapterFactory.resolveProtocol was given an explicit override.
+   * Snapshotted at creation, same audit rationale as panelSnapshot: stays
+   * stable even if the lab's default protocol changes later.
+   */
+  protocol: LabProtocol;
 }
 
 /** Plain-data shape of a persisted LabOrder — every field, no methods. */
@@ -28,6 +36,7 @@ export interface LabOrderRecord {
   labId: string;
   idempotencyKey: string;
   panelSnapshot: TestPanel;
+  protocol: LabProtocol;
   createdAt: string;
   status: LabOrderStatus;
   submittedAt?: string;
@@ -50,6 +59,7 @@ export class LabOrder {
   readonly labId: string;
   readonly idempotencyKey: string;
   readonly panelSnapshot: TestPanel;
+  readonly protocol: LabProtocol;
   readonly createdAt: string;
 
   status: LabOrderStatus;
@@ -87,12 +97,16 @@ export class LabOrder {
     if (!input.panelSnapshot) {
       throw new Error('LabOrder requires a panelSnapshot');
     }
+    if (!input.protocol) {
+      throw new Error('LabOrder requires a protocol');
+    }
 
     this.id = input.id;
     this.patientId = input.patientId;
     this.labId = input.labId;
     this.idempotencyKey = input.idempotencyKey;
     this.panelSnapshot = input.panelSnapshot;
+    this.protocol = input.protocol;
     this.createdAt = new Date().toISOString();
     this.status = 'draft';
   }

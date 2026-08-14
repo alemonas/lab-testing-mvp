@@ -19,6 +19,7 @@ function buildOrder(): LabOrder {
     labId: 'lab_labcorp',
     idempotencyKey: 'idem_1',
     panelSnapshot,
+    protocol: 'FHIR',
   });
 }
 

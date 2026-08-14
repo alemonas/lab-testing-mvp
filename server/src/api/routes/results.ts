@@ -1,23 +1,25 @@
 import { Router } from 'express';
 import type { ResultService } from '../../services/resultService.js';
-import { requireDefined, requireString } from '../validation.js';
+import { optionalProtocol, requireDefined, requireString } from '../validation.js';
 
 /**
  * Simulated inbound result webhook. A real deployment would give each lab
- * its own callback URL/credentials; here the caller (standing in for the
- * lab) names which lab it's calling from — that's what selects the
- * LabAdapter that parses `payload` (an HL7-shaped string for Quest, a FHIR
- * Bundle object for LabCorp).
+ * integration its own callback URL/credentials — the URL itself would
+ * imply the protocol. Here the caller (standing in for the lab) names
+ * which lab it's calling from, and may declare which protocol `payload`
+ * is shaped as (an HL7-shaped string vs. a FHIR Bundle object) when that
+ * lab supports more than one; omitted, it falls back to the lab's default.
  */
 export function createResultsRouter(resultService: ResultService): Router {
   const router = Router();
 
   router.post('/webhook', async (req, res) => {
-    const { labId, payload } = req.body ?? {};
+    const { labId, payload, protocol } = req.body ?? {};
     requireString(labId, 'labId');
     requireDefined(payload, 'payload');
+    const resolvedProtocol = optionalProtocol(protocol, 'protocol');
 
-    const result = await resultService.receiveResult(labId, payload);
+    const result = await resultService.receiveResult(labId, payload, resolvedProtocol);
 
     res.status(201).json(result);
   });

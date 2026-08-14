@@ -49,4 +49,23 @@ describe('AdapterFactory', () => {
   it('throws when the labId has no matching Lab', async () => {
     await expect(factory.getAdapter('lab-unknown')).rejects.toThrow(/lab-unknown/);
   });
+
+  it('returns a FhirAdapter for an HL7 lab when given an explicit FHIR override', async () => {
+    const adapter = await factory.getAdapter('lab-quest', 'FHIR');
+    expect(adapter).toBeInstanceOf(FhirAdapter);
+  });
+
+  describe('resolveProtocol', () => {
+    it("resolves to the lab's default protocol when no override is given", async () => {
+      await expect(factory.resolveProtocol('lab-quest')).resolves.toBe('HL7');
+    });
+
+    it('resolves to the override when one is given, regardless of the lab default', async () => {
+      await expect(factory.resolveProtocol('lab-quest', 'FHIR')).resolves.toBe('FHIR');
+    });
+
+    it('throws when the labId has no matching Lab', async () => {
+      await expect(factory.resolveProtocol('lab-unknown')).rejects.toThrow(/lab-unknown/);
+    });
+  });
 });

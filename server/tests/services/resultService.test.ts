@@ -16,13 +16,14 @@ const testPanel: TestPanel = {
   ],
 };
 
-function buildAcceptedOrder(externalOrderId: string): LabOrder {
+function buildAcceptedOrder(externalOrderId: string, protocol: 'HL7' | 'FHIR' = 'HL7'): LabOrder {
   const order = new LabOrder({
     id: 'order_1',
     patientId: 'pat_1',
     labId: 'lab_quest',
     idempotencyKey: 'idem_1',
     panelSnapshot: testPanel,
+    protocol,
   });
   order.submit();
   order.accept(externalOrderId);
@@ -38,6 +39,34 @@ function buildOruR01Fixture(order: LabOrder, externalOrderId: string): string {
     'OBX|1|NM|bm_ldl^LDL Cholesterol||85|mg/dL|0-100|||F',
   ];
   return segments.join('\r');
+}
+
+/** Builds a fixture FHIR Bundle payload, for a lab that's using a FHIR override rather than its HL7 default. */
+function buildFhirResultBundle(order: LabOrder, externalOrderId: string): unknown {
+  return {
+    resourceType: 'Bundle',
+    type: 'collection',
+    entry: [
+      {
+        resource: {
+          resourceType: 'DiagnosticReport',
+          basedOn: [{ reference: `ServiceRequest/${order.id}` }],
+          identifier: [{ value: externalOrderId }],
+          subject: { reference: `Patient/${order.patientId}` },
+          performer: [{ reference: `Organization/${order.labId}` }],
+          effectiveDateTime: '2026-08-12T00:00:00.000Z',
+        },
+      },
+      {
+        resource: {
+          resourceType: 'Observation',
+          code: { coding: [{ code: 'bm_ldl', display: 'LDL Cholesterol' }] },
+          valueQuantity: { value: 85, unit: 'mg/dL' },
+          referenceRange: [{ low: { value: 0 }, high: { value: 100 } }],
+        },
+      },
+    ],
+  };
 }
 
 describe('ResultService', () => {
@@ -113,6 +142,21 @@ describe('ResultService', () => {
       const payload = buildOruR01Fixture(order, 'QST-TEST1234');
 
       await expect(service.receiveResult('lab_unknown', payload)).rejects.toThrow(/lab_unknown/);
+    });
+
+    it('uses an explicit protocol override instead of the lab default, so one lab can support results shaped by more than one protocol', async () => {
+      // lab_quest is registered as HL7, but this order used a FHIR override.
+      const order = buildAcceptedOrder('LC-TEST1234', 'FHIR');
+      await dataStore.setDoc('labOrders', order.id, order);
+      const bundle = buildFhirResultBundle(order, 'LC-TEST1234');
+
+      const result = await service.receiveResult('lab_quest', bundle, 'FHIR');
+
+      expect(result.labOrderId).toBe(order.id);
+      expect(result.externalOrderId).toBe('LC-TEST1234');
+
+      const storedOrder = await dataStore.getDoc<LabOrderRecord>('labOrders', order.id);
+      expect(storedOrder?.status).toBe('resulted');
     });
   });
 });

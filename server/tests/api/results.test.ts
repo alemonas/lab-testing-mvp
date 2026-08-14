@@ -32,6 +32,34 @@ function buildOruR01Fixture(order: LabOrder, externalOrderId: string): string {
   return segments.join('\r');
 }
 
+/** Builds a fixture FHIR Bundle payload, for an order that used a FHIR override against lab_quest's HL7 default. */
+function buildFhirResultBundle(order: LabOrder, externalOrderId: string): unknown {
+  return {
+    resourceType: 'Bundle',
+    type: 'collection',
+    entry: [
+      {
+        resource: {
+          resourceType: 'DiagnosticReport',
+          basedOn: [{ reference: `ServiceRequest/${order.id}` }],
+          identifier: [{ value: externalOrderId }],
+          subject: { reference: `Patient/${order.patientId}` },
+          performer: [{ reference: `Organization/${order.labId}` }],
+          effectiveDateTime: '2026-08-12T00:00:00.000Z',
+        },
+      },
+      {
+        resource: {
+          resourceType: 'Observation',
+          code: { coding: [{ code: 'bm_ldl', display: 'LDL Cholesterol' }] },
+          valueQuantity: { value: 92, unit: 'mg/dL' },
+          referenceRange: [{ low: { value: 0 }, high: { value: 100 } }],
+        },
+      },
+    ],
+  };
+}
+
 describe('results webhook API', () => {
   let dir: string;
   let app: Express;
@@ -129,6 +157,37 @@ describe('results webhook API', () => {
         .send({ labId: 'lab_quest', payload: 'not a valid HL7 message' });
 
       expect(res.status).toBe(400);
+    });
+
+    it('parses a FHIR payload via an explicit protocol override, even though lab_quest defaults to HL7', async () => {
+      const draft = await labOrderService.createDraft({
+        patientId: 'pat_1',
+        labId: 'lab_quest',
+        testPanelId: testPanel.id,
+        idempotencyKey: 'idem_fhir_override',
+        protocol: 'FHIR',
+      });
+      const submitted = await labOrderService.submit(draft.id);
+      const bundle = buildFhirResultBundle(submitted, submitted.externalOrderId!);
+
+      const res = await request(app)
+        .post('/results/webhook')
+        .send({ labId: 'lab_quest', protocol: 'FHIR', payload: bundle });
+
+      expect(res.status).toBe(201);
+      expect(res.body.labOrderId).toBe(submitted.id);
+
+      const updatedOrder = await labOrderService.getById(submitted.id);
+      expect(updatedOrder.status).toBe('resulted');
+    });
+
+    it('returns 400 for an invalid protocol override', async () => {
+      const res = await request(app)
+        .post('/results/webhook')
+        .send({ labId: 'lab_quest', protocol: 'not-a-protocol', payload: 'irrelevant' });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/protocol/);
     });
   });
 });

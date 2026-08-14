@@ -1,4 +1,7 @@
+import type { LabProtocol } from '../models/lab.js';
 import { HttpError } from './httpError.js';
+
+const LAB_PROTOCOLS: readonly LabProtocol[] = ['HL7', 'FHIR'];
 
 export function requireString(value: unknown, field: string): asserts value is string {
   if (typeof value !== 'string' || value.length === 0) {
@@ -20,4 +23,16 @@ export function requireDefined<T>(value: T | undefined, field: string): asserts 
   if (value === undefined) {
     throw new HttpError(400, `${field} is required`);
   }
+}
+
+/** Validates an optional protocol override — shared by /orders and /results/webhook, both of which let a caller override a lab's default protocol. */
+export function optionalProtocol(value: unknown, field: string): LabProtocol | undefined {
+  const protocol = optionalString(value, field);
+  if (protocol === undefined) {
+    return undefined;
+  }
+  if (!LAB_PROTOCOLS.includes(protocol as LabProtocol)) {
+    throw new HttpError(400, `${field} must be one of: ${LAB_PROTOCOLS.join(', ')}`);
+  }
+  return protocol as LabProtocol;
 }

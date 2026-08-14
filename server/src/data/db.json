@@ -203,13 +203,14 @@
           }
         ]
       },
-      "createdAt": "2026-08-14T15:11:19.690Z",
+      "protocol": "FHIR",
+      "createdAt": "2026-08-14T19:02:07.870Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T15:11:19.690Z",
+      "submittedAt": "2026-08-14T19:02:07.871Z",
       "externalOrderId": "LC-SEED0001",
-      "acceptedAt": "2026-08-14T15:11:19.690Z",
+      "acceptedAt": "2026-08-14T19:02:07.871Z",
       "labResultId": "result-maria-longevity-1",
-      "resultedAt": "2026-08-14T15:11:19.690Z"
+      "resultedAt": "2026-08-14T19:02:07.871Z"
     },
     "order-maria-longevity-2": {
       "id": "order-maria-longevity-2",
@@ -276,13 +277,14 @@
           }
         ]
       },
-      "createdAt": "2026-08-14T15:11:19.691Z",
+      "protocol": "FHIR",
+      "createdAt": "2026-08-14T19:02:07.872Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T15:11:19.691Z",
+      "submittedAt": "2026-08-14T19:02:07.872Z",
       "externalOrderId": "LC-SEED0002",
-      "acceptedAt": "2026-08-14T15:11:19.691Z",
+      "acceptedAt": "2026-08-14T19:02:07.872Z",
       "labResultId": "result-maria-longevity-2",
-      "resultedAt": "2026-08-14T15:11:19.691Z"
+      "resultedAt": "2026-08-14T19:02:07.872Z"
     },
     "order-maria-longevity-3": {
       "id": "order-maria-longevity-3",
@@ -349,13 +351,14 @@
           }
         ]
       },
-      "createdAt": "2026-08-14T15:11:19.691Z",
+      "protocol": "FHIR",
+      "createdAt": "2026-08-14T19:02:07.872Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T15:11:19.691Z",
+      "submittedAt": "2026-08-14T19:02:07.872Z",
       "externalOrderId": "LC-SEED0003",
-      "acceptedAt": "2026-08-14T15:11:19.691Z",
+      "acceptedAt": "2026-08-14T19:02:07.872Z",
       "labResultId": "result-maria-longevity-3",
-      "resultedAt": "2026-08-14T15:11:19.691Z"
+      "resultedAt": "2026-08-14T19:02:07.872Z"
     },
     "order-maria-longevity-4": {
       "id": "order-maria-longevity-4",
@@ -422,13 +425,14 @@
           }
         ]
       },
-      "createdAt": "2026-08-14T15:11:19.692Z",
+      "protocol": "FHIR",
+      "createdAt": "2026-08-14T19:02:07.873Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T15:11:19.692Z",
+      "submittedAt": "2026-08-14T19:02:07.873Z",
       "externalOrderId": "LC-SEED0004",
-      "acceptedAt": "2026-08-14T15:11:19.692Z",
+      "acceptedAt": "2026-08-14T19:02:07.873Z",
       "labResultId": "result-maria-longevity-4",
-      "resultedAt": "2026-08-14T15:11:19.692Z"
+      "resultedAt": "2026-08-14T19:02:07.873Z"
     },
     "order-maria-longevity-5": {
       "id": "order-maria-longevity-5",
@@ -495,13 +499,14 @@
           }
         ]
       },
-      "createdAt": "2026-08-14T15:11:19.692Z",
+      "protocol": "FHIR",
+      "createdAt": "2026-08-14T19:02:07.873Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T15:11:19.692Z",
+      "submittedAt": "2026-08-14T19:02:07.873Z",
       "externalOrderId": "LC-SEED0005",
-      "acceptedAt": "2026-08-14T15:11:19.692Z",
+      "acceptedAt": "2026-08-14T19:02:07.873Z",
       "labResultId": "result-maria-longevity-5",
-      "resultedAt": "2026-08-14T15:11:19.692Z"
+      "resultedAt": "2026-08-14T19:02:07.873Z"
     }
   },
   "labResults": {
