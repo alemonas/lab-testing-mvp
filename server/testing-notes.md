@@ -1,9 +1,10 @@
 # Manual testing notes
 
 Scratch notes for manually exercising the API with `curl`, covering the full
-`order -> result -> history` flow for both lab integration protocols. See the
-README's "Example: full order -> result -> history flow" for the canonical
-single-lab walkthrough this expands on.
+`order -> result -> history` flow for both lab integration protocols, plus
+overriding a lab's default protocol per order. See the README's "Example:
+full order -> result -> history flow" and "Example: overriding a lab's
+default protocol per order" for the canonical walkthroughs these expand on.
 
 ## Setup
 
@@ -18,8 +19,8 @@ npm run dev     # starts the API on :3000
 |---|---|---|
 | Patient | `patient-maria-alvarez` | Maria Alvarez, DOB 1985-03-22 |
 | Patient | `patient-james-whitfield` | James Whitfield, DOB 1972-11-09 |
-| Lab | `lab-quest` | Quest Diagnostics — **HL7** protocol |
-| Lab | `lab-labcorp` | LabCorp — **FHIR** protocol |
+| Lab | `lab-quest` | Quest Diagnostics — **HL7** protocol (default; can be overridden per order — see Scenario C) |
+| Lab | `lab-labcorp` | LabCorp — **FHIR** protocol (default; overridable the same way) |
 | TestPanel | `panel-longevity-baseline` | 6 biomarkers (cholesterol panel + HbA1c + hs-CRP) |
 | TestPanel | `panel-basic-metabolic` | 4 biomarkers (glucose, sodium, potassium, creatinine) |
 
@@ -166,6 +167,109 @@ curl localhost:3000/patients/patient-james-whitfield/biomarkers
 
 ---
 
+## Scenario C: Quest with a FHIR override — one lab, two protocols
+
+Proves a single lab isn't locked to its default protocol: `lab-quest`
+defaults to HL7 (Scenario A), but a specific order can override that to
+FHIR. Reuses Maria Alvarez / `panel-longevity-baseline` from Scenario A so
+the only thing that changes is the added `protocol` field — everything else
+about `lab-quest` is unchanged.
+
+**1. Create + submit the order with an explicit `protocol` override**
+
+```bash
+curl -X POST localhost:3000/orders -H 'Content-Type: application/json' -d '{
+  "patientId": "patient-maria-alvarez",
+  "labId": "lab-quest",
+  "testPanelId": "panel-longevity-baseline",
+  "idempotencyKey": "notes-quest-fhir-override-1",
+  "protocol": "FHIR"
+}'
+```
+
+`-> 201`, order is `accepted` with `"protocol": "FHIR"` and an
+`externalOrderId` like `LC-A1B2C3D4` — the `LC-` prefix (from `FhirAdapter`)
+instead of Scenario A's `QST-` prefix is the tell that the override worked.
+Copy `id` and `externalOrderId` for the next step.
+
+**2. Simulate a FHIR result callback for this HL7-default lab**
+
+`protocol` is required here too — the webhook can't infer it from the order
+before parsing the payload, since it doesn't know *which* order until after
+parsing. Substitute `<order-id>` and `<externalOrderId>` from step 1.
+
+```bash
+curl -X POST localhost:3000/results/webhook -H 'Content-Type: application/json' -d '{
+  "labId": "lab-quest",
+  "protocol": "FHIR",
+  "payload": {
+    "resourceType": "Bundle",
+    "type": "collection",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "DiagnosticReport",
+          "id": "notes-diagnostic-report-quest-fhir",
+          "status": "final",
+          "basedOn": [{ "reference": "ServiceRequest/<order-id>" }],
+          "identifier": [{ "value": "<externalOrderId>" }],
+          "subject": { "reference": "Patient/patient-maria-alvarez" },
+          "performer": [{ "reference": "Organization/lab-quest" }],
+          "effectiveDateTime": "2026-08-12T12:00:00Z",
+          "result": [
+            { "reference": "Observation/notes-obs-total-chol" },
+            { "reference": "Observation/notes-obs-ldl" },
+            { "reference": "Observation/notes-obs-hdl" }
+          ]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "id": "notes-obs-total-chol",
+          "code": { "coding": [{ "code": "biomarker-total-cholesterol", "display": "Total Cholesterol" }] },
+          "valueQuantity": { "value": 178, "unit": "mg/dL" },
+          "referenceRange": [{ "low": { "value": 125 }, "high": { "value": 200 } }]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "id": "notes-obs-ldl",
+          "code": { "coding": [{ "code": "biomarker-ldl", "display": "LDL Cholesterol" }] },
+          "valueQuantity": { "value": 88, "unit": "mg/dL" },
+          "referenceRange": [{ "low": { "value": 0 }, "high": { "value": 100 } }]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "id": "notes-obs-hdl",
+          "code": { "coding": [{ "code": "biomarker-hdl", "display": "HDL Cholesterol" }] },
+          "valueQuantity": { "value": 52, "unit": "mg/dL" },
+          "referenceRange": [{ "low": { "value": 40 }, "high": { "value": 60 } }]
+        }
+      }
+    ]
+  }
+}'
+```
+
+`-> 201`, order transitions to `resulted`.
+
+**3. Read the trend-chart endpoint**
+
+```bash
+curl localhost:3000/patients/patient-maria-alvarez/biomarkers
+```
+
+Note this merges into the *same* biomarker history as Scenario A's HL7
+result, since both are just readings for `patient-maria-alvarez` — the
+protocol used to deliver a result is an integration detail, invisible to
+the patient-facing history.
+
+---
+
 ## Other endpoints worth poking at manually
 
 ```bash
@@ -207,4 +311,13 @@ curl -X POST localhost:3000/results/webhook -H 'Content-Type: application/json' 
 
 # 409 — cancel an order that's already resulted (use an order id from Scenario A/B)
 curl -X POST localhost:3000/orders/<resulted-order-id>/cancel
+
+# 400 — invalid protocol override (must be "HL7" or "FHIR")
+curl -X POST localhost:3000/orders -H 'Content-Type: application/json' -d '{
+  "patientId": "patient-maria-alvarez",
+  "labId": "lab-quest",
+  "testPanelId": "panel-longevity-baseline",
+  "idempotencyKey": "notes-bad-protocol-1",
+  "protocol": "not-a-protocol"
+}'
 ```

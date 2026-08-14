@@ -166,6 +166,64 @@ curl -X POST localhost:3000/results/webhook -H 'Content-Type: application/json' 
 curl localhost:3000/patients/patient-maria-alvarez/biomarkers
 ```
 
+### Example: overriding a lab's default protocol per order
+
+`lab-quest` defaults to HL7, but a specific order can override that — e.g. a
+specialty panel routed through a newer FHIR interface at the same lab. Add
+`protocol` to the order body, and the webhook payload has to match that
+protocol rather than the lab's default:
+
+```bash
+# 1. Create and submit the order with an explicit FHIR override
+curl -X POST localhost:3000/orders -H 'Content-Type: application/json' -d '{
+  "patientId": "patient-maria-alvarez",
+  "labId": "lab-quest",
+  "testPanelId": "panel-longevity-baseline",
+  "idempotencyKey": "order-2",
+  "protocol": "FHIR"
+}'
+# -> 201, order has "protocol": "FHIR" and an externalOrderId like "LC-XXXXXXXX"
+#    (LC- prefix, from FhirAdapter — not the QST- prefix lab-quest's HL7 default would give)
+
+# 2. Simulate the result callback — the payload must be a FHIR Bundle, and
+#    `protocol` must be declared explicitly (the webhook can't infer it from
+#    the order until *after* it parses the payload)
+curl -X POST localhost:3000/results/webhook -H 'Content-Type: application/json' -d '{
+  "labId": "lab-quest",
+  "protocol": "FHIR",
+  "payload": {
+    "resourceType": "Bundle",
+    "type": "collection",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "DiagnosticReport",
+          "basedOn": [{ "reference": "ServiceRequest/<order-id>" }],
+          "identifier": [{ "value": "<externalOrderId>" }],
+          "subject": { "reference": "Patient/patient-maria-alvarez" },
+          "performer": [{ "reference": "Organization/lab-quest" }],
+          "effectiveDateTime": "2026-08-12T12:00:00Z",
+          "result": [{ "reference": "Observation/obs-ldl" }]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-ldl",
+          "code": { "coding": [{ "code": "biomarker-ldl", "display": "LDL Cholesterol" }] },
+          "valueQuantity": { "value": 88, "unit": "mg/dL" },
+          "referenceRange": [{ "low": { "value": 0 }, "high": { "value": 100 } }]
+        }
+      }
+    ]
+  }
+}'
+# -> 201, order is now "resulted"
+```
+
+Omitting `protocol` on both requests falls back to `lab-quest`'s HL7 default,
+i.e. the first example above.
+
 ## Testing
 
 `npm test` runs the full vitest suite: model-level unit tests (state machine coverage,
