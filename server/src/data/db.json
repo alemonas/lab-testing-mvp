@@ -204,13 +204,13 @@
         ]
       },
       "protocol": "FHIR",
-      "createdAt": "2026-08-14T19:15:50.199Z",
+      "createdAt": "2026-08-14T19:49:11.326Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T19:15:50.199Z",
+      "submittedAt": "2026-08-14T19:49:11.327Z",
       "externalOrderId": "LC-SEED0001",
-      "acceptedAt": "2026-08-14T19:15:50.199Z",
+      "acceptedAt": "2026-08-14T19:49:11.327Z",
       "labResultId": "result-maria-longevity-1",
-      "resultedAt": "2026-08-14T19:15:50.199Z"
+      "resultedAt": "2026-08-14T19:49:11.327Z"
     },
     "order-maria-longevity-2": {
       "id": "order-maria-longevity-2",
@@ -278,13 +278,13 @@
         ]
       },
       "protocol": "FHIR",
-      "createdAt": "2026-08-14T19:15:50.200Z",
+      "createdAt": "2026-08-14T19:49:11.327Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T19:15:50.200Z",
+      "submittedAt": "2026-08-14T19:49:11.327Z",
       "externalOrderId": "LC-SEED0002",
-      "acceptedAt": "2026-08-14T19:15:50.200Z",
+      "acceptedAt": "2026-08-14T19:49:11.327Z",
       "labResultId": "result-maria-longevity-2",
-      "resultedAt": "2026-08-14T19:15:50.200Z"
+      "resultedAt": "2026-08-14T19:49:11.327Z"
     },
     "order-maria-longevity-3": {
       "id": "order-maria-longevity-3",
@@ -352,13 +352,13 @@
         ]
       },
       "protocol": "FHIR",
-      "createdAt": "2026-08-14T19:15:50.200Z",
+      "createdAt": "2026-08-14T19:49:11.328Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T19:15:50.200Z",
+      "submittedAt": "2026-08-14T19:49:11.328Z",
       "externalOrderId": "LC-SEED0003",
-      "acceptedAt": "2026-08-14T19:15:50.200Z",
+      "acceptedAt": "2026-08-14T19:49:11.328Z",
       "labResultId": "result-maria-longevity-3",
-      "resultedAt": "2026-08-14T19:15:50.200Z"
+      "resultedAt": "2026-08-14T19:49:11.328Z"
     },
     "order-maria-longevity-4": {
       "id": "order-maria-longevity-4",
@@ -426,13 +426,13 @@
         ]
       },
       "protocol": "FHIR",
-      "createdAt": "2026-08-14T19:15:50.201Z",
+      "createdAt": "2026-08-14T19:49:11.328Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T19:15:50.201Z",
+      "submittedAt": "2026-08-14T19:49:11.328Z",
       "externalOrderId": "LC-SEED0004",
-      "acceptedAt": "2026-08-14T19:15:50.201Z",
+      "acceptedAt": "2026-08-14T19:49:11.328Z",
       "labResultId": "result-maria-longevity-4",
-      "resultedAt": "2026-08-14T19:15:50.201Z"
+      "resultedAt": "2026-08-14T19:49:11.328Z"
     },
     "order-maria-longevity-5": {
       "id": "order-maria-longevity-5",
@@ -500,13 +500,87 @@
         ]
       },
       "protocol": "FHIR",
-      "createdAt": "2026-08-14T19:15:50.202Z",
+      "createdAt": "2026-08-14T19:49:11.328Z",
       "status": "resulted",
-      "submittedAt": "2026-08-14T19:15:50.202Z",
+      "submittedAt": "2026-08-14T19:49:11.328Z",
       "externalOrderId": "LC-SEED0005",
-      "acceptedAt": "2026-08-14T19:15:50.202Z",
+      "acceptedAt": "2026-08-14T19:49:11.328Z",
       "labResultId": "result-maria-longevity-5",
-      "resultedAt": "2026-08-14T19:15:50.202Z"
+      "resultedAt": "2026-08-14T19:49:11.328Z"
+    },
+    "41b47499-3fbf-4d95-a2ef-773e0566eef1": {
+      "id": "41b47499-3fbf-4d95-a2ef-773e0566eef1",
+      "patientId": "patient-maria-alvarez",
+      "labId": "lab-quest",
+      "idempotencyKey": "notes-quest-fhir-override-1",
+      "panelSnapshot": {
+        "id": "panel-longevity-baseline",
+        "name": "Longevity Baseline",
+        "biomarkers": [
+          {
+            "id": "biomarker-total-cholesterol",
+            "name": "Total Cholesterol",
+            "unit": "mg/dL",
+            "referenceRange": {
+              "low": 125,
+              "high": 200
+            }
+          },
+          {
+            "id": "biomarker-ldl",
+            "name": "LDL Cholesterol",
+            "unit": "mg/dL",
+            "referenceRange": {
+              "low": 0,
+              "high": 100
+            }
+          },
+          {
+            "id": "biomarker-hdl",
+            "name": "HDL Cholesterol",
+            "unit": "mg/dL",
+            "referenceRange": {
+              "low": 40,
+              "high": 60
+            }
+          },
+          {
+            "id": "biomarker-triglycerides",
+            "name": "Triglycerides",
+            "unit": "mg/dL",
+            "referenceRange": {
+              "low": 0,
+              "high": 150
+            }
+          },
+          {
+            "id": "biomarker-hba1c",
+            "name": "Hemoglobin A1c",
+            "unit": "%",
+            "referenceRange": {
+              "low": 4,
+              "high": 5.6
+            }
+          },
+          {
+            "id": "biomarker-hs-crp",
+            "name": "hs-CRP",
+            "unit": "mg/L",
+            "referenceRange": {
+              "low": 0,
+              "high": 1
+            }
+          }
+        ]
+      },
+      "protocol": "FHIR",
+      "createdAt": "2026-08-14T19:52:54.493Z",
+      "status": "resulted",
+      "submittedAt": "2026-08-14T19:52:54.494Z",
+      "acceptedAt": "2026-08-14T19:52:54.495Z",
+      "externalOrderId": "LC-26E923F3",
+      "resultedAt": "2026-08-14T19:57:01.116Z",
+      "labResultId": "5e16b909-1c03-41ea-a7a0-8b513cbec0c4"
     }
   },
   "labResults": {
@@ -859,6 +933,46 @@
         }
       ],
       "reportedAt": "2026-08-10T09:00:00.000Z"
+    },
+    "5e16b909-1c03-41ea-a7a0-8b513cbec0c4": {
+      "id": "5e16b909-1c03-41ea-a7a0-8b513cbec0c4",
+      "labOrderId": "41b47499-3fbf-4d95-a2ef-773e0566eef1",
+      "externalOrderId": "LC-26E923F3",
+      "patientId": "patient-maria-alvarez",
+      "labId": "lab-quest",
+      "readings": [
+        {
+          "biomarkerId": "biomarker-total-cholesterol",
+          "name": "Total Cholesterol",
+          "value": 178,
+          "unit": "mg/dL",
+          "referenceRange": {
+            "low": 125,
+            "high": 200
+          }
+        },
+        {
+          "biomarkerId": "biomarker-ldl",
+          "name": "LDL Cholesterol",
+          "value": 88,
+          "unit": "mg/dL",
+          "referenceRange": {
+            "low": 0,
+            "high": 100
+          }
+        },
+        {
+          "biomarkerId": "biomarker-hdl",
+          "name": "HDL Cholesterol",
+          "value": 52,
+          "unit": "mg/dL",
+          "referenceRange": {
+            "low": 40,
+            "high": 60
+          }
+        }
+      ],
+      "reportedAt": "2026-08-12T12:00:00Z"
     }
   }
 }
